@@ -469,9 +469,17 @@ function fillVerifySample() {
   const challengeTitle = (challenge.daily_challenge?.title || challenge.title || '').toLowerCase();
   const challengeObj = (challenge.daily_challenge?.objective || '').toLowerCase();
 
+  // Priority 1: Use sample_solution from AI-generated challenge if available
+  const aiSample = challenge.daily_challenge?.sample_solution || challenge.daily_challenge?.sampleSolution;
+  if (aiSample && aiSample.length > 50) {
+    document.getElementById('submission-code').value = aiSample;
+    showToast(currentLanguage === 'vi' ? 'Đã điền code mẫu AI tạo cho đề bài này!' : 'AI-generated sample code loaded for this challenge!', 'info');
+    return;
+  }
+
   let sampleCode = '';
 
-  // Dynamic sample based on challenge keywords
+  // Priority 2: Dynamic sample based on challenge keywords (fallback)
   if (challengeTitle.includes('reducer') || challengeTitle.includes('giỏ hàng') || challengeTitle.includes('cart') || challengeObj.includes('reducer')) {
     sampleCode = `import React, { useReducer } from 'react';
 
@@ -807,12 +815,20 @@ function copyHRQuestions() {
 
 // ==================== AGENT 2: REVERSE SKILL COMPILER ====================
 async function runSkillCompiler() {
-  const targetPosition = document.getElementById('compile-target').value.trim() || 'Junior Developer';
+  const targetPosition = document.getElementById('compile-target').value.trim();
   const currentSkills = document.getElementById('compile-skills').value
     .split(',')
     .map(s => s.trim())
     .filter(Boolean);
   const file = selectedFiles.compile;
+
+  // Validation: require either target position or file
+  if (!targetPosition && !file) {
+    showToast(currentLanguage === 'vi' 
+      ? 'Vui lòng nhập vị trí mục tiêu hoặc tải lên file JD.' 
+      : 'Please enter target position or upload JD file.', 'error');
+    return;
+  }
 
   const spinner = document.getElementById('compile-spinner');
   const btn = document.getElementById('btn-compile-skill');
@@ -821,7 +837,7 @@ async function runSkillCompiler() {
 
   try {
     const formData = new FormData();
-    formData.append('targetPosition', targetPosition);
+    formData.append('targetPosition', targetPosition || 'Junior Developer');
     formData.append('currentSkills', JSON.stringify(currentSkills));
     formData.append('lang', currentLanguage);
     if (file) {
@@ -1230,11 +1246,31 @@ function downloadPowCard() {
 
 function resetGrid() {
   if (confirm(currentLanguage === 'vi' ? 'Bạn có chắc muốn reset toàn bộ Lưới Kỷ Luật về màu Đỏ?' : 'Are you sure you want to reset the entire Discipline Grid to Red?')) {
+    // Clear all state
     localStorage.removeItem('j2rift_pow_cards');
+    selectedChallengeDay = 1;
+    selectedFiles.verify = null;
+    
+    // Reset file input
+    const verifyInput = document.getElementById('verify-file-input');
+    const verifyDisplay = document.getElementById('verify-file-name');
+    if (verifyInput) verifyInput.value = '';
+    if (verifyDisplay) {
+      verifyDisplay.classList.add('hidden');
+      verifyDisplay.textContent = '';
+    }
+    
+    // Clear submission textarea
+    document.getElementById('submission-code').value = '';
+    
+    // Reinitialize grid with default challenges
     initGrid();
+    
+    // Hide challenge view, show empty state
     document.getElementById('selected-challenge-view').classList.add('hidden');
     document.getElementById('no-challenge-selected').classList.remove('hidden');
     document.getElementById('verdict-card-container').classList.add('hidden');
+    
     showToast(currentLanguage === 'vi' ? 'Đã reset Lưới Kỷ Luật về trạng thái ban đầu.' : 'Discipline Grid reset to initial state.', 'info');
   }
 }

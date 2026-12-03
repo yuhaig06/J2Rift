@@ -460,7 +460,8 @@ Respond ONLY with valid JSON matching this schema:
         "day": 1,
         "title": "Build a Shopping Cart with Reducer",
         "objective": "Manage cart items with add/remove/quantity actions without using simple useState.",
-        "success_criteria": "State changes are predictable and logged via custom reducer actions."
+        "success_criteria": "State changes are predictable and logged via custom reducer actions.",
+        "sample_solution": "import React, { useReducer } from 'react';\n\nconst initialState = { items: [] };\n\nfunction cartReducer(state, action) {\n  switch (action.type) {\n    case 'ADD_ITEM': {\n      const existing = state.items.find(i => i.id === action.payload.id);\n      if (existing) {\n        return { ...state, items: state.items.map(i => i.id === action.payload.id ? { ...i, quantity: i.quantity + 1 } : i) };\n      }\n      return { ...state, items: [...state.items, { ...action.payload, quantity: 1 }] };\n    }\n    case 'REMOVE_ITEM':\n      return { ...state, items: state.items.filter(i => i.id !== action.payload.id) };\n    default:\n      return state;\n  }\n}\n\nexport default function ShoppingCart() {\n  const [state, dispatch] = useReducer(cartReducer, initialState);\n  return (\n    <div>\n      <button onClick={() => dispatch({ type: 'ADD_ITEM', payload: { id: 1, name: 'Item', price: 100 } })}>Add</button>\n      <ul>\n        {state.items.map(item => (\n          <li key={item.id}>{item.name} - Qty: {item.quantity}\n            <button onClick={() => dispatch({ type: 'REMOVE_ITEM', payload: { id: item.id } })}>Remove</button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}"
       }
     }
   ],
@@ -649,7 +650,8 @@ function normalizeCompileResponse(data) {
       day: skill.daily_challenge?.day || 1,
       title: skill.daily_challenge?.title || 'Daily Challenge',
       objective: skill.daily_challenge?.objective || '',
-      success_criteria: skill.daily_challenge?.success_criteria || ''
+      success_criteria: skill.daily_challenge?.success_criteria || '',
+      sample_solution: skill.daily_challenge?.sample_solution || skill.daily_challenge?.sampleSolution || ''
     }
   }));
 
@@ -723,7 +725,8 @@ function getSmartFallback(prompt, agentType = 'verify') {
             day: 1,
             title: 'Build Interactive Shopping Cart with useReducer',
             objective: 'Implement cart logic (add, remove, quantity increment/decrement) using React useReducer without simple useState.',
-            success_criteria: 'Reducer handles all state transitions immutably and handles edge case of zero quantity.'
+            success_criteria: 'Reducer handles all state transitions immutably and handles edge case of zero quantity.',
+            sample_solution: `import React, { useReducer } from 'react';\n\nconst initialState = { items: [] };\n\nfunction cartReducer(state, action) {\n  switch (action.type) {\n    case 'ADD_ITEM': {\n      const existing = state.items.find(i => i.id === action.payload.id);\n      if (existing) {\n        return { ...state, items: state.items.map(i => i.id === action.payload.id ? { ...i, quantity: i.quantity + 1 } : i) };\n      }\n      return { ...state, items: [...state.items, { ...action.payload, quantity: 1 }] };\n    }\n    case 'UPDATE_QTY':\n      return { ...state, items: state.items.map(i => i.id === action.payload.id ? { ...i, quantity: action.payload.qty } : i).filter(i => i.quantity > 0) };\n    case 'REMOVE_ITEM':\n      return { ...state, items: state.items.filter(i => i.id !== action.payload.id) };\n    default:\n      return state;\n  }\n}\n\nexport default function ShoppingCart() {\n  const [state, dispatch] = useReducer(cartReducer, initialState);\n  return (\n    <div>\n      <button onClick={() => dispatch({ type: 'ADD_ITEM', payload: { id: 1, name: 'Laptop', price: 1500 } })}>Add Item</button>\n      <ul>\n        {state.items.map(item => (\n          <li key={item.id}>\n            {item.name} - Qty: {item.quantity}\n            <button onClick={() => dispatch({ type: 'UPDATE_QTY', payload: { id: item.id, qty: item.quantity + 1 } })}>+</button>\n            <button onClick={() => dispatch({ type: 'REMOVE_ITEM', payload: { id: item.id } })}>Remove</button>\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}`
           }
         },
         {
@@ -736,7 +739,8 @@ function getSmartFallback(prompt, agentType = 'verify') {
             day: 2,
             title: 'Asynchronous Task Dashboard with Error Boundary',
             objective: 'Fetch tasks from an API mock endpoint, display loading skeletons, and catch network failures gracefully.',
-            success_criteria: 'Clean loading, success, and error UI states rendered properly.'
+            success_criteria: 'Clean loading, success, and error UI states rendered properly.',
+            sample_solution: `import React, { useState, useEffect } from 'react';\n\nexport default function TaskDashboard() {\n  const [tasks, setTasks] = useState([]);\n  const [loading, setLoading] = useState(true);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    fetch('https://jsonplaceholder.typicode.com/todos?_limit=5')\n      .then(res => {\n        if (!res.ok) throw new Error('Failed to fetch');\n        return res.json();\n      })\n      .then(data => {\n        setTasks(data);\n        setLoading(false);\n      })\n      .catch(err => {\n        setError(err.message);\n        setLoading(false);\n      });\n  }, []);\n\n  if (loading) return <div>Loading...</div>;\n  if (error) return <div>Error: {error}</div>;\n\n  return (\n    <div>\n      <h1>Task Dashboard</h1>\n      <ul>\n        {tasks.map(task => (\n          <li key={task.id}>\n            <strong>{task.title}</strong> - {task.completed ? 'Done' : 'Pending'}\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}`
           }
         }
       ],
