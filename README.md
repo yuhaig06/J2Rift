@@ -6,7 +6,7 @@
 
 ## 🎯 Triết lý hoạt động
 
-Thay vì làm những bài tập mô phỏng tĩnh, **J2Rift** ép người dùng ra thực địa bằng 3 Trụ cột AI dựa trên **Google Gemma 3 27B (`gemma-3-27b-it`)**:
+Thay vì làm những bài tập mô phỏng tĩnh, **J2Rift** ép người dùng ra thực địa bằng 3 Trụ cột AI dựa trên **Google Gemma 4 26B A4B IT (`gemma-4-26b-a4b-it`)**:
 
 1. **Job & Legal Trap Radar (`POST /api/radar`)**: Phân tích tin tuyển dụng, hợp đồng thực tập, lời mời join team, bóc tách ngôn ngữ "bánh vẽ" và luật pháp chống bóc lột TTS. Hỗ trợ **kéo-thả file PDF/ảnh/CSV/SQL** trực tiếp.
 
@@ -19,7 +19,7 @@ Thay vì làm những bài tập mô phỏng tĩnh, **J2Rift** ép người dùn
 ## ✨ Tính năng Flagship v2.0
 
 - **Zero-Friction Auto-Ingestion**: Kéo-thả file đa định dạng (PDF, ảnh, CSV, SQL, code) → AI tự động trích xuất và phân tích.
-- **Self-Healing JSON Parser**: Tự động sửa lỗi format JSON từ Gemma 3, đảm bảo UI không bao giờ sập.
+- **Self-Healing JSON Parser**: Tự động sửa lỗi format JSON từ Gemma 4, đảm bảo UI không bao giờ sập.
 - **Global Flagship Design**: Precision Dark UI (Obsidian #060609), Glassmorphism đa lớp, Radial Gauge SVG, song ngữ EN/VI tức thì.
 - **Instant Actionable Artifacts**: Export .ics calendar và PoW Card PNG chỉ với 1 click.
 - **Vercel-Ready**: Serverless deployment với cold start tối ưu, static file CDN.
