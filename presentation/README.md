@@ -1,76 +1,58 @@
-# 🎤 Presentation & Pitch Guide
+# J2Rift — Pitch Deck Outline (8 Slides)
 
-> **Goal:** a clean 8-slide deck and a confident 3-minute pitch.
-> Judges decide fast — your first 30 seconds matter more than your last feature.
+## Slide 1: Title Slide
+- **Title:** J2RIFT
+- **Subtitle:** Reverse Engineering the Job Market with AI
+- **Tagline:** Xé toạc khoảng cách giữa Tân Binh và Lập Trình Viên Chuyên Nghiệp
+- **Visual:** Dark background with glowing Red-Grid pattern and J2Rift logo.
 
----
+## Slide 2: The Problem — "Bói Tách Việc"
+- **Statistic:** 70% sinh viên CNTT thất nghiệp hoặc làm sai ngành trong 6 tháng đầu sau tốt nghiệp.
+- **Pain Points:**
+  - Bẫy "bánh vẽ" trong JD & hợp đồng thực tập.
+  - Thiếu lộ trình học tập thực chiến, chỉ học lý thuyết.
+  - Không có minh chứng năng lực thực tế để đưa vào CV.
+- **Visual:** Split screen showing "School Theory" vs. "Industry Reality" with a gap/rift in the middle.
 
-## 🧱 The 8-Slide Structure
+## Slide 3: The Solution — 3 AI Agents
+- **Agent 1: Job & Legal Trap Radar** — Bóc tách JD, chấm điểm an toàn, cảnh báo bóc lột.
+- **Agent 2: Reverse Skill Compiler** — Dịch ngược JD thành lộ trình học + bài tập ngày.
+- **Agent 3: Red-Grid Proof Engine** — Nghiệm thu sản phẩm thật, cấp Thẻ Proof-of-Work.
+- **Visual:** Three interconnected nodes forming a triangle, each representing an agent.
 
-Copy this structure into Google Slides or Canva and fill it in.
+## Slide 4: How It Works — User Journey
+- **Step 1:** Dán JD hoặc URL tin tuyển dụng.
+- **Step 2:** AI phân tích rủi ro + sinh lộ trình học.
+- **Step 3:** Học theo thử thách hàng ngày (Red Cells).
+- **Step 4:** Nộp sản phẩm → AI chấm điểm → Ô Đỏ chuyển Xanh → Nhận PoW Card.
+- **Visual:** Flowchart showing the complete cycle from input to verified output.
 
-| # | Slide | What goes on it | Time |
-|---|-------|-----------------|------|
-| 1 | Title | Project name, one-line tagline, team name | 10s |
-| 2 | Problem | Who has the problem + why it matters (1 stat or story helps) | 30s |
-| 3 | Solution | What you built, in plain words — no tech jargon yet | 30s |
-| 4 | Demo | Switch to live demo or embedded video | 60s |
-| 5 | How it works | Simple architecture/stack diagram | 20s |
-| 6 | Impact | Who benefits, what changes for them | 15s |
-| 7 | What's next | 2–3 future steps (shows the idea has legs) | 10s |
-| 8 | Team + Thanks | Names, roles, contact / repo QR code | 5s |
+## Slide 5: Technology Stack
+- **Frontend:** Next.js / React + Tailwind CSS + Shadcn/UI + Framer Motion.
+- **Backend:** Node.js + Express + TypeScript.
+- **AI Core:** Google Gemma 3 27B (Open Model) via `@google/genai` SDK.
+- **Prompt Engineering:** Multi-agent chain with strict JSON schema enforcement.
+- **Storage:** LocalStorage / PostgreSQL for PoW Cards & Portfolio.
+- **Visual:** Architecture diagram showing frontend, backend, and AI API layers.
 
-**Total: ~3 minutes.** Practice once with a timer — everyone runs long the first time.
+## Slide 6: Live Demo Highlights
+- **Demo 1:** Job Radar analyzing a "10-12 hour workday, unpaid overtime" internship contract.
+- **Demo 2:** Skill Compiler generating a 4-week roadmap for "Junior React Developer".
+- **Demo 3:** Red-Grid Proof Engine rejecting a buggy code submission, then accepting a clean solution and unlocking the grid cell.
+- **Visual:** Screenshots/GIFs of the three tabs in action.
 
----
+## Slide 7: Market Opportunity & Impact
+- **Target Users:** Sinh viên CNTT, Fresher Developer, Career Switchers.
+- **Market Size:** Millions of job seekers in Vietnam + Southeast Asia tech market.
+- **Revenue Model:** Freemium (Basic AI analysis free, Advanced Portfolio & Verification paid).
+- **Social Impact:** Democratizing access to high-quality career guidance and verifiable skill proof.
+- **Visual:** TAM/SAM/SOM chart or growth projection graph.
 
-## 🗣 What to SAY (speaking guide)
-
-**Slide 2 — Problem.** Open with the user, not the tech:
-> "Every student knows this: it's 1 AM, you have 80 pages of notes, and no time to make study materials."
-
-**Slide 3 — Solution.** One sentence formula:
-> "[Product] helps [who] do [what] by [how]."
-
-**Slide 4 — Demo.** Narrate what you click: "I upload my notes… and in 5 seconds we get flashcards." Silence during a demo kills energy.
-
-**Slide 6 — Impact.** Numbers beat adjectives: "turns 2 hours of prep into 5 minutes."
-
----
-
-## 🎨 Design Rules (the boring stuff that wins points)
-
-- **Max ~20 words per slide.** Slides support you; they are not the script.
-- One idea per slide. If a slide needs two ideas, make two slides.
-- Big font (24pt+), high contrast, consistent colors.
-- Screenshots > text. Show the product everywhere you can.
-- Spell-check the title slide. (Seriously.)
-
----
-
-## 🧯 Demo Insurance
-
-Live demos break. Protect yourself:
-
-1. Record a backup screen capture of the happy path BEFORE presenting.
-2. Have the app already open and logged in — never start from a cold login screen.
-3. If Wi-Fi dies, narrate over the backup video like nothing happened.
-
----
-
-## ❓ Q&A Prep
-
-Judges usually ask one of these — decide your answers as a team:
-
-- "What was the hardest technical part?"
-- "How is this different from [existing product]?"
-- "Who would pay for this / who's the user?"
-- "What would you build next?"
-
----
-
-## 🛠 Tools
-
-- **Google Slides** — https://docs.google.com/presentation/ (easiest to share)
-- **Canva pitch templates** — https://www.canva.com/presentations/templates/pitch-deck/
-- Set sharing to **"anyone with the link can view"** before submitting!
+## Slide 8: The Ask & Next Steps
+- **What We Need:** Mentorship from senior engineers, partnerships with universities, and early beta testers.
+- **Roadmap:**
+  - Q1: MVP with 3 core agents.
+  - Q2: Auto-ingestion pipeline (PDF/URL parsing).
+  - Q3: Public Portfolio & PoW verification system.
+- **Closing:** "Stop learning in the dark. Start building with proof."
+- **Visual:** Team photo + contact information + GitHub link.

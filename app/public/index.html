@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J2Rift AI | Reverse Engineering the Job Market</title>
+  <meta name="description" content="J2Rift — AI Agent System shrinking the gap between raw graduates and professional developers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Background Ambient Layers -->
+  <div class="bg-grid-overlay"></div>
+  <div class="bg-glow-orb orb-1"></div>
+  <div class="bg-glow-orb orb-2"></div>
+  <div class="bg-noise"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <div class="brand" onclick="switchTab('radar')">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span class="brand-title">J2RIFT</span>
+        </div>
+        <span class="brand-tagline" data-i18n="tagline">AI Job Market Rift Engine</span>
+      </div>
+
+      <nav class="nav-pills">
+        <button class="nav-btn active" id="nav-radar" onclick="switchTab('radar')">
+          <span class="nav-icon">🛰️</span>
+          <span class="nav-label" data-i18n="nav.radar">Job Radar</span>
+        </button>
+        <button class="nav-btn" id="nav-compile" onclick="switchTab('compile')">
+          <span class="nav-icon">🧬</span>
+          <span class="nav-label" data-i18n="nav.compile">Skill Compiler</span>
+        </button>
+        <button class="nav-btn" id="nav-verify" onclick="switchTab('verify')">
+          <span class="nav-icon">⚡</span>
+          <span class="nav-label" data-i18n="nav.verify">Red-Grid Proof</span>
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <div class="lang-toggle">
+          <button class="lang-btn active" onclick="setLanguage('vi')">VI</button>
+          <button class="lang-btn" onclick="setLanguage('en')">EN</button>
+        </div>
+        <div class="ai-badge" id="ai-status-badge">
+          <span class="pulse-dot"></span>
+          <span id="ai-status-text">AI Engine: ONLINE</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="main-container container">
+    
+    <!-- ==================== TAB 1: JOB & LEGAL TRAP RADAR ==================== -->
+    <section id="tab-radar" class="tab-content active">
+      <div class="tab-header-card glass-card">
+        <div class="tab-header-info">
+          <div class="badge-pill badge-cyan" data-i18n="radar.badge">AGENT 1 • JOB & LEGAL TRAP RADAR</div>
+          <h1 class="tab-title" data-i18n="radar.title">Phân Tích Rủi Ro Tuyển Dụng & Pháp Lý</h1>
+          <p class="tab-desc" data-i18n="radar.desc">
+            Dán tin tuyển dụng, hợp đồng thực tập hoặc JD bất kỳ. AI tự động bóc tách "bánh vẽ", điểm số an toàn lao động (Safety Score) và các điều khoản vi phạm luật.
+          </p>
+        </div>
+
+        <div class="score-visualizer">
+          <div class="radial-gauge" id="radial-gauge">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" class="gauge-bg"></circle>
+              <circle cx="60" cy="60" r="50" class="gauge-fill" id="gauge-fill" stroke-dasharray="314" stroke-dashoffset="314"></circle>
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-value" id="circle-score">--</span>
+              <span class="gauge-label" data-i18n="radar.safety">SAFETY</span>
+            </div>
+          </div>
+          <div class="risk-pill" id="risk-pill" data-i18n="radar.awaiting">AWAITING SCAN</div>
+        </div>
+      </div>
+
+      <div class="tab-grid">
+        <!-- Input Panel -->
+        <div class="glass-card input-card">
+          <h3 class="card-title" data-i18n="radar.inputTitle">📋 Dán Nội Dung Tin Tuyển Dụng / Hợp Đồng</h3>
+          
+          <div class="form-group">
+            <label data-i18n="radar.jobTitle">Vị trí ứng tuyển (Target Role)</label>
+            <input type="text" id="radar-job-title" class="form-input" data-i18n-placeholder="radar.jobTitlePh" placeholder="Ví dụ: Junior Frontend Developer..." value="Junior Software Engineer">
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="radar.company">Tên công ty / Đơn vị tuyển dụng</label>
+            <input type="text" id="radar-company" class="form-input" data-i18n-placeholder="radar.companyPh" placeholder="Ví dụ: Tech Startup XYZ..." value="RiftTech Labs">
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="radar.jdText">Nội dung JD / Hợp đồng thực tập</label>
+            <textarea id="radar-jd-text" class="form-textarea" rows="6" data-i18n-placeholder="radar.jdPh" placeholder="Dán toàn bộ nội dung tin tuyển dụng..."></textarea>
+          </div>
+
+          <!-- File Upload Zone -->
+          <div class="file-upload-zone" id="radar-upload-zone">
+            <input type="file" id="radar-file-input" accept=".pdf,.txt,.csv,.sql,.json,.md,.js,.ts,.py,.html,.xml,.jpg,.jpeg,.png,.gif,.webp" hidden>
+            <div class="upload-icon">📎</div>
+            <div class="upload-text" data-i18n="radar.uploadText">Kéo thả file PDF, ảnh, CSV, SQL vào đây</div>
+            <div class="upload-subtext" data-i18n="radar.uploadSub">hoặc click để chọn file (tối đa 15MB)</div>
+          </div>
+          <div id="radar-file-name" class="file-name-display hidden"></div>
+
+          <button class="btn-primary btn-full" id="btn-radar-scan" onclick="runJobRadar()">
+            <span class="btn-spinner hidden" id="radar-spinner"></span>
+            <span data-i18n="radar.scanBtn">🚀 Quét Pháp Lý & Điểm Rủi Ro</span>
+          </button>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="glass-card result-card" id="radar-result-container">
+          <div class="result-empty-state" id="radar-empty-state">
+            <div class="empty-icon">🛰️</div>
+            <h3 data-i18n="radar.emptyTitle">Chưa có dữ liệu quét</h3>
+            <p data-i18n="radar.emptyDesc">Nhập JD và nhấn nút Scan để kích hoạt Job & Legal Trap Radar.</p>
+          </div>
+
+          <div class="result-content hidden" id="radar-result-content">
+            <!-- Legal Flags -->
+            <div class="result-section">
+              <h4 class="section-heading" data-i18n="radar.flagsTitle">⚠️ Cảnh Báo Bóc Lột & Pháp Lý</h4>
+              <div class="flags-list" id="radar-flags-list"></div>
+            </div>
+
+            <!-- Decoded Jargon -->
+            <div class="result-section">
+              <h4 class="section-heading" data-i18n="radar.jargonTitle">🔍 Giải Mã "Bánh Vẽ" & Ngôn Ngữ HR</h4>
+              <div class="jargon-list" id="radar-jargon-list"></div>
+            </div>
+
+            <!-- HR Questions -->
+            <div class="result-section">
+              <div class="section-header-row">
+                <h4 class="section-heading" data-i18n="radar.questionsTitle">❓ Câu Hỏi Phản Biện Cho Ứng Viên</h4>
+                <button class="btn-ghost btn-small" onclick="copyHRQuestions()" data-i18n="radar.copyQuestions">📋 Copy All</button>
+              </div>
+              <ul class="questions-list" id="radar-questions-list"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: REVERSE SKILL COMPILER ==================== -->
+    <section id="tab-compile" class="tab-content">
+      <div class="tab-header-card glass-card">
+        <div class="tab-header-info">
+          <div class="badge-pill badge-purple" data-i18n="compile.badge">AGENT 2 • REVERSE SKILL COMPILER</div>
+          <h1 class="tab-title" data-i18n="compile.title">Biên Dịch Nghịch Lộ Trình Kỹ Năng Thực Chiến</h1>
+          <p class="tab-desc" data-i18n="compile.desc">
+            Từ vị trí mục tiêu trên thị trường lao động, AI trích xuất cốt lõi kỹ năng nghiệp vụ (Domain Skills) và công cụ hỗ trợ (Supporting Tools) kèm bài tập thử thách theo ngày.
+          </p>
+        </div>
+
+        <div class="compile-metrics">
+          <div class="metric-box">
+            <span class="metric-num" id="skill-count">0</span>
+            <span class="metric-label" data-i18n="compile.coreSkills">Core Skills</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="tool-count">0</span>
+            <span class="metric-label" data-i18n="compile.tools">Pro Tools</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-num" id="weeks-count">0</span>
+            <span class="metric-label" data-i18n="compile.weeks">Weeks to MVP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-grid">
+        <!-- Input Panel -->
+        <div class="glass-card input-card">
+          <h3 class="card-title" data-i18n="compile.inputTitle">🧬 Nhập Mục Tiêu Nghề Nghiệp</h3>
+          
+          <div class="form-group">
+            <label data-i18n="compile.target">Vị trí mục tiêu (Target Job Title)</label>
+            <input type="text" id="compile-target" class="form-input" data-i18n-placeholder="compile.targetPh" placeholder="Ví dụ: Junior BI Analyst..." value="Junior React / Web Developer">
+          </div>
+
+          <div class="form-group">
+            <label data-i18n="compile.skills">Kỹ năng hiện có của bạn (Existing Skills)</label>
+            <input type="text" id="compile-skills" class="form-input" data-i18n-placeholder="compile.skillsPh" placeholder="Phân cách bằng dấu phẩy..." value="HTML, CSS, JavaScript">
+          </div>
+
+          <!-- File Upload Zone -->
+          <div class="file-upload-zone" id="compile-upload-zone">
+            <input type="file" id="compile-file-input" accept=".pdf,.txt,.csv,.sql,.json,.md,.js,.ts,.py,.html,.xml,.jpg,.jpeg,.png,.gif,.webp" hidden>
+            <div class="upload-icon">📎</div>
+            <div class="upload-text" data-i18n="compile.uploadText">Kéo thả JD file vào đây (tùy chọn)</div>
+            <div class="upload-subtext" data-i18n="compile.uploadSub">AI sẽ phân tích JD để cá nhân hóa lộ trình</div>
+          </div>
+          <div id="compile-file-name" class="file-name-display hidden"></div>
+
+          <button class="btn-primary btn-full" id="btn-compile-skill" onclick="runSkillCompiler()">
+            <span class="btn-spinner hidden" id="compile-spinner"></span>
+            <span data-i18n="compile.compileBtn">⚡ Dịch Ngược Lộ Trình Học</span>
+          </button>
+        </div>
+
+        <!-- Result Panel -->
+        <div class="glass-card result-card" id="compile-result-container">
+          <div class="result-empty-state" id="compile-empty-state">
+            <div class="empty-icon">🧬</div>
+            <h3 data-i18n="compile.emptyTitle">Sẵn sàng biên dịch</h3>
+            <p data-i18n="compile.emptyDesc">Nhập vị trí mục tiêu để xem bản đồ kỹ năng thực chiến được AI tối ưu hóa.</p>
+          </div>
+
+          <div class="result-content hidden" id="compile-result-content">
+            <div class="result-section">
+              <h4 class="section-heading" data-i18n="compile.gapTitle">📌 Phân Tích Lỗ Hổng Kỹ Năng</h4>
+              <div class="gap-badge" id="skill-gap-text">—</div>
+            </div>
+
+            <div class="result-section">
+              <div class="section-header-row">
+                <h4 class="section-heading" data-i18n="compile.skillsTitle">🔥 Core Domain Skills</h4>
+                <button class="btn-ghost btn-small" onclick="exportICS()" data-i18n="compile.exportICS">📅 Export .ics</button>
+              </div>
+              <div class="skills-roadmap" id="skills-roadmap-list"></div>
+            </div>
+
+            <div class="result-section">
+              <h4 class="section-heading" data-i18n="compile.toolsTitle">🛠️ Supporting Tools</h4>
+              <div class="tools-grid" id="tools-grid-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: RED-GRID PROOF ENGINE ==================== -->
+    <section id="tab-verify" class="tab-content">
+      <div class="tab-header-card glass-card">
+        <div class="tab-header-info">
+          <div class="badge-pill badge-red" data-i18n="verify.badge">AGENT 3 • RED-GRID PROOF ENGINE</div>
+          <h1 class="tab-title" data-i18n="verify.title">Nghiệm Thu Nghiêm Khắc & Cổng Lưới Đỏ - Xanh</h1>
+          <p class="tab-desc" data-i18n="verify.desc">
+            Nộp sản phẩm thực tế (Code, Bảng số liệu, Báo cáo, Ảnh chụp) cho thử thách hôm nay. Nghiệm thu đạt S2 mở khóa ô lưới Đỏ thành Xanh và cấp <strong>Thẻ Proof-of-Work (PoW Card)</strong> kèm Digital Signature.
+          </p>
+        </div>
+
+        <div class="verify-badge-container">
+          <div class="proof-counter" id="proof-counter-badge">
+            <span class="proof-icon">🏆</span>
+            <div>
+              <div class="proof-title" data-i18n="verify.powCards">PoW Cards Earned</div>
+              <div class="proof-value" id="total-pow-count">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-grid-verify">
+        <!-- Grid Stage (Left) -->
+        <div class="glass-card grid-stage-card">
+          <div class="grid-header">
+            <div>
+              <h3 class="card-title" data-i18n="verify.gridTitle">🎯 Daily Challenge Grid</h3>
+              <p class="grid-subtitle" data-i18n="verify.gridSub">Ô Đỏ Chói: Chờ nghiệm thu • Ô Xanh Lục: Đã thông qua chuẩn Enterprise</p>
+            </div>
+            <button class="btn-ghost" onclick="resetGrid()" data-i18n="verify.resetGrid">↺ Reset Grid</button>
+          </div>
+
+          <!-- 3x3 Challenge Grid -->
+          <div class="discipline-grid" id="discipline-grid">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Submission & PoW Card Stage (Right) -->
+        <div class="glass-card submission-card">
+          <div id="selected-challenge-view" class="hidden">
+            <div class="challenge-banner">
+              <span class="challenge-pill" id="sel-challenge-day">DAY 1</span>
+              <h4 id="sel-challenge-title">Challenge Title</h4>
+              <p id="sel-challenge-obj">Objective details...</p>
+            </div>
+
+            <div class="form-group">
+              <label data-i18n="verify.submissionLabel">Gửi bài làm thực tế (Code, SQL, JSON, Report...) vào ô dưới đây</label>
+              <textarea id="submission-code" class="form-textarea code-input" rows="7" data-i18n-placeholder="verify.submissionPh" placeholder="// Dán code hoặc sản phẩm thực tế của bạn tại đây..."></textarea>
+            </div>
+
+            <!-- File Upload Zone -->
+            <div class="file-upload-zone compact" id="verify-upload-zone">
+              <input type="file" id="verify-file-input" accept=".pdf,.txt,.csv,.sql,.json,.md,.js,.ts,.py,.html,.xml,.jpg,.jpeg,.png,.gif,.webp,.xlsx,.docx" hidden>
+              <div class="upload-icon">📎</div>
+              <div class="upload-text" data-i18n="verify.uploadText">Kéo thả file bài làm vào đây</div>
+              <div class="upload-subtext" data-i18n="verify.uploadSub">Hỗ trợ code, SQL, CSV, PDF, ảnh chụp</div>
+            </div>
+            <div id="verify-file-name" class="file-name-display hidden"></div>
+
+            <div class="submission-actions">
+              <button class="btn-primary btn-green" id="btn-submit-proof" onclick="submitProofOfWork()">
+                <span class="btn-spinner hidden" id="submit-spinner"></span>
+                <span data-i18n="verify.submitBtn">⚡ Nộp & Nghiệm Thu Red-Grid</span>
+              </button>
+            </div>
+
+            <!-- Verdict & PoW Card Output -->
+            <div id="verdict-card-container" class="hidden">
+              <div class="verdict-box" id="verdict-box">
+                <div class="verdict-header">
+                  <span class="verdict-status" id="verdict-status">PASS</span>
+                  <span class="verdict-score" id="verdict-score">94/100</span>
+                </div>
+                <p class="verdict-summary" id="verdict-summary">—</p>
+                <div class="verdict-feedback" id="verdict-feedback">—</div>
+              </div>
+
+              <!-- PoW Card -->
+              <div class="pow-card" id="pow-card">
+                <div class="pow-card-header">
+                  <div class="pow-card-brand">J2RIFT PROOF-OF-WORK</div>
+                  <span class="pow-card-status" id="pow-status-badge">VERIFIED</span>
+                </div>
+                <div class="pow-card-body">
+                  <div class="pow-id">ID: <span id="pow-id-text">J2RIFT-PoW-XXXXXX</span></div>
+                  <div class="pow-skill">Skill: <strong id="pow-skill-text">—</strong></div>
+                  <div class="pow-date">Date: <span id="pow-date-text">—</span></div>
+                </div>
+                <div class="pow-card-footer">
+                  <span class="pow-qr-placeholder">[ DIGITAL SIGNATURE LOCKED ]</span>
+                  <div class="pow-actions">
+                    <button class="btn-copy-pow" onclick="copyPowCard()" data-i18n="verify.copyCard">📋 Copy</button>
+                    <button class="btn-copy-pow" onclick="downloadPowCard()" data-i18n="verify.downloadCard">🖼️ PNG</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="no-challenge-selected" class="empty-selection">
+            <div class="empty-icon">👈</div>
+            <h3 data-i18n="verify.emptyTitle">Chọn một thử thách từ Lưới Kỷ Luật</h3>
+            <p data-i18n="verify.emptyDesc">Nhấp vào ô màu Đỏ trên bảng bên trái để bắt đầu xây dựng sản phẩm và nhận Thẻ Proof-of-Work.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
