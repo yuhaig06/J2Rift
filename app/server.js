@@ -117,7 +117,7 @@ app.get('/api/health', (req, res) => {
     status: 'ok',
     system: 'J2Rift AI Engine',
     gemmaConnected: !!ai,
-    model: 'gemma-3-27b-it',
+    model: 'gemma-4-26b-a4b-it',
     version: '2.0.0-flagship'
   });
 });
@@ -148,7 +148,7 @@ async function queryGemini(prompt, agentType = 'default') {
   if (ai) {
     try {
       const response = await ai.models.generateContent({
-        model: 'gemma-3-27b-it',
+        model: 'gemma-4-26b-a4b-it',
         contents: prompt,
       });
       return response.text;
@@ -517,7 +517,7 @@ if (process.env.VERCEL !== '1' && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
     console.log(`====================================================`);
     console.log(`🚀 J2Rift AI Server running on http://localhost:${PORT}`);
     console.log(`🤖 Google Gemma AI Engine Status: ${ai ? 'CONNECTED' : 'OFFLINE SIMULATION MODE'}`);
-    console.log(`🧠 Model: gemma-3-27b-it`);
+    console.log(`🧠 Model: gemma-4-26b-a4b-it`);
     console.log(`📦 Version: 2.0.0-flagship`);
     console.log(`====================================================`);
   });
