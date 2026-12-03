@@ -15,9 +15,11 @@ app.use(cors());
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ extended: true, limit: '25mb' }));
 
-// Serve static frontend assets
-const publicPath = process.env.VERCEL ? path.join(process.cwd(), 'public') : path.join(__dirname, 'public');
-app.use(express.static(publicPath));
+// Serve static frontend assets (local dev only - Vercel handles static files separately)
+if (!process.env.VERCEL) {
+  const publicPath = path.join(__dirname, 'public');
+  app.use(express.static(publicPath));
+}
 
 // Multer config for file uploads (memory storage)
 const upload = multer({
@@ -499,10 +501,12 @@ function getSmartFallback(prompt, agentType = 'verify') {
   };
 }
 
-// Root route handler
-app.get('/', (req, res) => {
-  res.sendFile(path.join(publicPath, 'index.html'));
-});
+// Root route handler (local dev only - Vercel serves static index.html)
+if (!process.env.VERCEL) {
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  });
+}
 
 // Export app for Vercel serverless functions
 module.exports = app;
