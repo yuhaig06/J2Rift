@@ -333,56 +333,216 @@ function fillCompileSample() {
 function fillVerifySample() {
   // Select first challenge if none selected
   const noSelection = document.getElementById('no-challenge-selected');
-  const challengeView = document.getElementById('selected-challenge-view');
   if (noSelection && !noSelection.classList.contains('hidden')) {
     const firstCell = document.querySelector('.grid-cell');
     if (firstCell) firstCell.click();
   }
-  document.getElementById('submission-code').value = `// Day 1 Challenge: Build a simple Todo App
-// Requirements: Add, complete, delete tasks
 
-import React, { useState } from 'react';
+  // Get current challenge info
+  const challenge = currentChallengeList[selectedChallengeDay - 1] || {};
+  const challengeTitle = (challenge.daily_challenge?.title || challenge.title || '').toLowerCase();
+  const challengeObj = (challenge.daily_challenge?.objective || '').toLowerCase();
 
-export default function TodoApp() {
-  const [tasks, setTasks] = useState([]);
-  const [input, setInput] = useState('');
+  let sampleCode = '';
 
-  const addTask = () => {
-    if (input.trim()) {
-      setTasks([...tasks, { id: Date.now(), text: input, done: false }]);
-      setInput('');
+  // Dynamic sample based on challenge keywords
+  if (challengeTitle.includes('reducer') || challengeTitle.includes('giỏ hàng') || challengeTitle.includes('cart') || challengeObj.includes('reducer')) {
+    sampleCode = `import React, { useReducer } from 'react';
+
+const initialState = { items: [] };
+
+function cartReducer(state, action) {
+  switch (action.type) {
+    case 'ADD_ITEM': {
+      const existing = state.items.find((i) => i.id === action.payload.id);
+      if (existing) {
+        return {
+          ...state,
+          items: state.items.map((i) =>
+            i.id === action.payload.id ? { ...i, quantity: i.quantity + 1 } : i
+          ),
+        };
+      }
+      return { ...state, items: [...state.items, { ...action.payload, quantity: 1 }] };
     }
-  };
+    case 'UPDATE_QTY':
+      return {
+        ...state,
+        items: state.items
+          .map((i) => (i.id === action.payload.id ? { ...i, quantity: action.payload.qty } : i))
+          .filter((i) => i.quantity > 0),
+      };
+    case 'REMOVE_ITEM':
+      return { ...state, items: state.items.filter((i) => i.id !== action.payload.id) };
+    default:
+      return state;
+  }
+}
 
-  const toggleTask = (id) => {
-    setTasks(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t));
-  };
-
-  const deleteTask = (id) => {
-    setTasks(tasks.filter(t => t.id !== id));
-  };
-
+export default function ShoppingCart() {
+  const [state, dispatch] = useReducer(cartReducer, initialState);
   return (
-    <div className="todo-app">
-      <h1>Todo App</h1>
-      <input
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        placeholder="Add a task..."
-      />
-      <button onClick={addTask}>Add</button>
+    <div>
+      <button onClick={() => dispatch({ type: 'ADD_ITEM', payload: { id: 1, name: 'Laptop', price: 1500 } })}>
+        Add Item
+      </button>
       <ul>
-        {tasks.map(task => (
-          <li key={task.id} className={task.done ? 'done' : ''}>
-            <span onClick={() => toggleTask(task.id)}>{task.text}</span>
-            <button onClick={() => deleteTask(task.id)}>Delete</button>
+        {state.items.map((item) => (
+          <li key={item.id}>
+            {item.name} - Qty: {item.quantity}
+            <button onClick={() => dispatch({ type: 'UPDATE_QTY', payload: { id: item.id, qty: item.quantity + 1 } })}>+</button>
+            <button onClick={() => dispatch({ type: 'REMOVE_ITEM', payload: { id: item.id } })}>Remove</button>
           </li>
         ))}
       </ul>
     </div>
   );
 }`;
-  showToast(currentLanguage === 'vi' ? 'Đã điền code mẫu Proof-of-Work!' : 'Proof-of-Work sample code loaded!', 'info');
+  } else if (challengeTitle.includes('login') || challengeTitle.includes('form') || challengeTitle.includes('validation')) {
+    sampleCode = `import React, { useState } from 'react';
+
+export default function LoginForm() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState({});
+
+  const validate = () => {
+    const errs = {};
+    if (!email) errs.email = 'Email is required';
+    else if (!/\\S+@\\S+\\.\\S+/.test(email)) errs.email = 'Invalid email format';
+    if (!password) errs.password = 'Password is required';
+    else if (password.length < 6) errs.password = 'Min 6 characters';
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (validate()) {
+      console.log('Login:', { email, password });
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Email"
+        />
+        {errors.email && <span className="error">{errors.email}</span>}
+      </div>
+      <div>
+        <input
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Password"
+        />
+        {errors.password && <span className="error">{errors.password}</span>}
+      </div>
+      <button type="submit">Login</button>
+    </form>
+  );
+}`;
+  } else if (challengeTitle.includes('api') || challengeTitle.includes('fetch') || challengeTitle.includes('async') || challengeTitle.includes('dashboard')) {
+    sampleCode = `import React, { useState, useEffect } from 'react';
+
+export default function TaskDashboard() {
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch('https://jsonplaceholder.typicode.com/todos?_limit=5')
+      .then(res => {
+        if (!res.ok) throw new Error('Failed to fetch');
+        return res.json();
+      })
+      .then(data => {
+        setTasks(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error}</div>;
+
+  return (
+    <div>
+      <h1>Task Dashboard</h1>
+      <ul>
+        {tasks.map(task => (
+          <li key={task.id}>
+            <strong>{task.title}</strong> - {task.completed ? 'Done' : 'Pending'}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}`;
+  } else if (challengeTitle.includes('state') || challengeTitle.includes('global') || challengeTitle.includes('context')) {
+    sampleCode = `import React, { createContext, useContext, useState } from 'react';
+
+const CartContext = createContext();
+
+export function CartProvider({ children }) {
+  const [items, setItems] = useState([]);
+
+  const addItem = (item) => {
+    setItems(prev => {
+      const existing = prev.find(i => i.id === item.id);
+      if (existing) {
+        return prev.map(i => i.id === item.id ? { ...i, qty: i.qty + 1 } : i);
+      }
+      return [...prev, { ...item, qty: 1 }];
+    });
+  };
+
+  const removeItem = (id) => {
+    setItems(prev => prev.filter(i => i.id !== id));
+  };
+
+  return (
+    <CartContext.Provider value={{ items, addItem, removeItem }}>
+      {children}
+    </CartContext.Provider>
+  );
+}
+
+export function useCart() {
+  return useContext(CartContext);
+}
+
+// Usage in component:
+// const { items, addItem } = useCart();`;
+  } else {
+    // Generic React component sample
+    sampleCode = `import React, { useState } from 'react';
+
+export default function ${challenge.title?.replace(/\s+/g, '') || 'Challenge'}Component() {
+  const [count, setCount] = useState(0);
+
+  return (
+    <div>
+      <h1>Daily Challenge Implementation</h1>
+      <p>Count: {count}</p>
+      <button onClick={() => setCount(c => c + 1)}>Increment</button>
+      <button onClick={() => setCount(c => c - 1)}>Decrement</button>
+      <button onClick={() => setCount(0)}>Reset</button>
+    </div>
+  );
+}`;
+  }
+
+  document.getElementById('submission-code').value = sampleCode;
+  showToast(currentLanguage === 'vi' ? 'Đã điền code mẫu phù hợp với đề bài!' : 'Sample code matched to challenge loaded!', 'info');
 }
 
 // ==================== AGENT 1: JOB & LEGAL TRAP RADAR ====================
@@ -708,7 +868,7 @@ function initGrid() {
     cell.id = `cell-${day}`;
     cell.onclick = () => selectChallenge(day, challenge);
     cell.innerHTML = `
-      <span class="cell-icon">🔒</span>
+      <span class="cell-icon">🔴</span>
       <span class="cell-day">DAY ${day}</span>
     `;
     grid.appendChild(cell);
