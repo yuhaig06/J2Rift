@@ -315,6 +315,7 @@ async function runJobRadar() {
     formData.append('jobTitle', jobTitle);
     formData.append('companyName', companyName);
     formData.append('jobDescription', jobDescription);
+    formData.append('lang', currentLanguage);
     if (file) {
       formData.append('file', file);
     }
@@ -444,6 +445,7 @@ async function runSkillCompiler() {
     const formData = new FormData();
     formData.append('targetPosition', targetPosition);
     formData.append('currentSkills', JSON.stringify(currentSkills));
+    formData.append('lang', currentLanguage);
     if (file) {
       formData.append('file', file);
     }
@@ -683,6 +685,7 @@ async function submitProofOfWork() {
     formData.append('requirementPrompt', requirementPrompt);
     formData.append('submissionTitle', submissionTitle);
     formData.append('targetSkill', targetSkill);
+    formData.append('lang', currentLanguage);
     if (file) {
       formData.append('file', file);
     }

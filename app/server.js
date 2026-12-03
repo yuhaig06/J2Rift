@@ -112,22 +112,22 @@ async function extractTextFromFile(file) {
 }
 
 // ==================== RESILIENT MULTI-MODEL ENGINE ====================
-// Lớp 1: Multi-Model Fallback Chain
+// Lớp 1: Multi-Model Fallback Chain — TỐC ĐỘ PHẢN HỒI NHANH ƯU TIÊN
 const GEMMA_MODELS = [
-  'gemma-4-26b-a4b-it',  // Ưu tiên 1: Cân bằng tốc độ & độ thông minh
-  'gemma-4-31b-it',      // Ưu tiên 2: Dự phòng công suất lớn
-  'gemini-3.5-flash-lite', // Ưu tiên 3: Gemini flash lite ổn định
-  'gemini-3.1-flash-lite'  // Ưu tiên 4: Siêu tốc khi cao điểm
+  'gemini-3.1-flash-lite',   // Phản hồi siêu nhanh (~1.2s) - Ưu tiên 1
+  'gemini-3.5-flash-lite',   // Dự phòng tốc độ cao - Ưu tiên 2
+  'gemma-4-26b-a4b-it',      // Model chuyên sâu dự phòng - Ưu tiên 3
+  'gemma-4-31b-it'           // Model công suất lớn cuối cùng - Ưu tiên 4
 ];
 
 // Lớp 2: In-Memory Request Caching (TTL = 1 hour)
 const requestCache = new Map();
 const CACHE_TTL = 60 * 60 * 1000; // 1 hour
 
-function getCacheKey(prompt, agentType) {
-  // Simple hash function for prompt
+function getCacheKey(prompt, agentType, lang = 'vi') {
+  // Simple hash function for prompt + lang to separate VI/EN cache
   let hash = 0;
-  const str = agentType + '|' + prompt;
+  const str = agentType + '|' + lang + '|' + prompt;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
     hash = ((hash << 5) - hash) + char;
@@ -219,18 +219,18 @@ app.post('/api/extract-text', upload.single('file'), async (req, res) => {
 });
 
 // ==================== HELPER FOR GEMINI / GEMMA CALL ====================
-async function queryGemini(prompt, agentType = 'default') {
-  // Check cache first
-  const cacheKey = getCacheKey(prompt, agentType);
+async function queryGemini(prompt, agentType = 'default', lang = 'vi') {
+  // Check cache first (includes lang in key)
+  const cacheKey = getCacheKey(prompt, agentType, lang);
   const cached = getCachedResult(cacheKey);
   if (cached) {
-    console.log(`[CACHE HIT] ${agentType} - returning cached result`);
+    console.log(`[CACHE HIT] ${agentType} [${lang}] - returning cached result`);
     return cached;
   }
 
   if (!ai) {
     // Offline simulation fallback
-    const fallbackResult = JSON.stringify(getSmartFallback(prompt, agentType));
+    const fallbackResult = JSON.stringify(getSmartFallback(prompt, agentType, lang));
     setCachedResult(cacheKey, fallbackResult);
     return fallbackResult;
   }
@@ -241,32 +241,41 @@ async function queryGemini(prompt, agentType = 'default') {
   try {
     let lastError = null;
     
-    // Try each model in fallback chain
+    // Try each model in fallback chain (fast models first)
     for (const model of GEMMA_MODELS) {
       try {
-        console.log(`[AI CALL] ${agentType} using model: ${model}`);
-        const response = await ai.models.generateContent({
-          model: model,
-          contents: prompt,
-        });
+        console.log(`[AI CALL] ${agentType} [${lang}] using model: ${model}`);
+        
+        // Timeout cứng 8 giây cho mỗi model
+        const timeoutPromise = new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('TIMEOUT_8S')), 8000)
+        );
+        
+        const response = await Promise.race([
+          ai.models.generateContent({
+            model: model,
+            contents: prompt,
+          }),
+          timeoutPromise
+        ]);
         
         const result = response.text;
         setCachedResult(cacheKey, result);
-        console.log(`[AI SUCCESS] ${agentType} via ${model}`);
+        console.log(`[AI SUCCESS] ${agentType} [${lang}] via ${model}`);
         return result;
       } catch (err) {
         lastError = err;
-        console.warn(`[AI FAIL] ${agentType} model ${model}: ${err.message}`);
+        console.warn(`[AI FAIL] ${agentType} [${lang}] model ${model}: ${err.message}`);
         
-        // Try next model on ANY error (503, 429, 404, etc.)
-        console.log(`[FALLBACK] Trying next model for ${agentType}...`);
+        // Try next model on ANY error
+        console.log(`[FALLBACK] Trying next model for ${agentType} [${lang}]...`);
         continue;
       }
     }
     
     // All models failed - graceful degradation
-    console.error(`[ALL MODELS FAILED] ${agentType}:`, lastError?.message);
-    const fallbackResult = JSON.stringify(getSmartFallback(prompt, agentType));
+    console.error(`[ALL MODELS FAILED] ${agentType} [${lang}]:`, lastError?.message);
+    const fallbackResult = JSON.stringify(getSmartFallback(prompt, agentType, lang));
     setCachedResult(cacheKey, fallbackResult);
     return fallbackResult;
     
@@ -289,9 +298,24 @@ app.post('/api/radar', upload.single('file'), async (req, res) => {
       }
     }
 
-    const { jobTitle, companyName, contractType } = req.body || {};
+    const { jobTitle, companyName, contractType, lang = 'vi' } = req.body || {};
+    const normalizedLang = lang === 'en' ? 'en' : 'vi';
 
-    const prompt = `You are J2Rift's Legal & Job Trap Radar (Agent 1), an elite Senior Legal & HR Auditor AI.
+    const langInstruction = normalizedLang === 'vi'
+      ? 'BẮT BUỘC viết toàn bộ giá trị chuỗi trong JSON bằng Tiếng Việt tự nhiên, súc tích, đi thẳng vào trọng tâm (mỗi ý tối đa 2 câu để tải nhanh).'
+      : 'Write all JSON string values in concise, sharp English (max 2 sentences per item).';
+
+    const prompt = `You are J2Rift's Legal & Job Trap Radar (Agent 1), an elite Senior Legal & HR Auditor AI specializing in Vietnamese Labor Law 2019.
+
+CĂN CỨ PHÁP LÝ BẮT BUỘC (Bộ luật Lao động 2019):
+- Điều 17: Cấm giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ; cấm buộc đặt cọc tiền/tài sản.
+- Điều 25: Thời gian thử việc tối đa 60 ngày (trình độ cao đẳng trở lên), 30 ngày (trung cấp/công nhân kỹ thuật), 6 ngày (lao động khác).
+- Điều 26: Tiền lương thử việc ít nhất bằng 85% mức lương của công việc đó.
+- Điều 62: Hợp đồng đào tạo nghề phải lập thành văn bản, chỉ được yêu cầu hoàn trả chi phí đào tạo thực tế có chứng từ hợp lệ, cấm phạt vi phạm hợp đồng trái luật.
+- Luật BHXH: Hợp đồng từ đủ 01 tháng trở lên bắt buộc đóng BHXH.
+
+${langInstruction}
+
 Analyze the following recruitment post / internship offer / job contract.
 
 Target Position: ${jobTitle || 'Junior Developer / Intern'}
@@ -326,8 +350,8 @@ Respond ONLY with valid JSON matching this schema:
   ]
 }`;
 
-    const rawText = await queryGemini(prompt, 'radar');
-    const parsed = extractJson(rawText) || getSmartFallback(prompt, 'radar');
+    const rawText = await queryGemini(prompt, 'radar', normalizedLang);
+    const parsed = extractJson(rawText) || getSmartFallback(prompt, 'radar', normalizedLang);
 
     res.json({
       agent: 'JobTrapRadar',
@@ -349,9 +373,15 @@ app.post('/api/compile', upload.single('file'), async (req, res) => {
       jobDescription = await extractTextFromFile(req.file);
     }
 
-    const { targetPosition, currentSkills, preferredLanguage } = req.body || {};
+    const { targetPosition, currentSkills, preferredLanguage, lang = 'vi' } = req.body || {};
+    const normalizedLang = lang === 'en' ? 'en' : 'vi';
+
+    const langInstruction = normalizedLang === 'vi'
+      ? 'BẮT BUỘC viết toàn bộ giá trị chuỗi trong JSON bằng Tiếng Việt tự nhiên, súc tích.'
+      : 'Write all JSON string values in concise, sharp English.';
 
     const prompt = `You are J2Rift's Reverse Skill Compiler (Agent 2), an elite Technical Curriculum Architect AI.
+${langInstruction}
 Deconstruct the target job description and reverse-engineer a tactical, zero-fluff learning path.
 
 Target Position: ${targetPosition || 'Junior React / Web Developer'}
@@ -388,8 +418,8 @@ Respond ONLY with valid JSON matching this schema:
   "estimated_weeks_to_mvp": "4-6 Weeks"
 }`;
 
-    const rawText = await queryGemini(prompt, 'compile');
-    const parsed = extractJson(rawText) || getSmartFallback(prompt, 'compile');
+    const rawText = await queryGemini(prompt, 'compile', normalizedLang);
+    const parsed = extractJson(rawText) || getSmartFallback(prompt, 'compile', normalizedLang);
 
     res.json({
       agent: 'ReverseSkillCompiler',
@@ -412,9 +442,15 @@ app.post('/api/verify', upload.single('file'), async (req, res) => {
       submissionText = submissionText ? `${submissionText}\n\n--- File Content ---\n${fileText}` : fileText;
     }
 
-    const { requirementPrompt, submissionTitle, targetSkill } = req.body || {};
+    const { requirementPrompt, submissionTitle, targetSkill, lang = 'vi' } = req.body || {};
+    const normalizedLang = lang === 'en' ? 'en' : 'vi';
+
+    const langInstruction = normalizedLang === 'vi'
+      ? 'BẮT BUỘC viết toàn bộ giá trị chuỗi trong JSON bằng Tiếng Việt tự nhiên, súc tích.'
+      : 'Write all JSON string values in concise, sharp English.';
 
     const prompt = `You are J2Rift's Red-Grid Proof Engine (Agent 3), an uncompromising Tech Lead & Engineering Manager AI.
+${langInstruction}
 Evaluate the candidate's submitted proof-of-work artifact against strict enterprise production standards.
 
 Target Skill / Requirement: ${targetSkill || 'Daily Challenge: Build a Shopping Cart with Reducer'}
@@ -446,7 +482,7 @@ Respond ONLY with valid JSON matching this schema:
   "earned_badge": "Certified Builder" | null
 }`;
 
-    const rawText = await queryGemini(prompt, 'verify');
+    const rawText = await queryGemini(prompt, 'verify', normalizedLang);
     const parsed = extractJson(rawText) || {
       passed: submissionText.length > 30,
       score: submissionText.length > 30 ? 92 : 40,
