@@ -152,7 +152,98 @@ document.addEventListener('DOMContentLoaded', () => {
   checkHealth();
   initFileUploads();
   applyLanguage(currentLanguage);
+  initCursorSpotlight();
+  initTiltEffect();
 });
+
+// ==================== CURSOR SPOTLIGHT ====================
+function initCursorSpotlight() {
+  const spotlight = document.createElement('div');
+  spotlight.className = 'cursor-spotlight';
+  document.body.appendChild(spotlight);
+
+  let rafId = null;
+  document.addEventListener('mousemove', (e) => {
+    if (rafId) return;
+    rafId = requestAnimationFrame(() => {
+      document.documentElement.style.setProperty('--mouse-x', e.clientX + 'px');
+      document.documentElement.style.setProperty('--mouse-y', e.clientY + 'px');
+      rafId = null;
+    });
+  });
+}
+
+// ==================== 3D TILT EFFECT ====================
+function initTiltEffect() {
+  const powCard = document.getElementById('pow-card');
+  if (!powCard) return;
+
+  powCard.addEventListener('mousemove', (e) => {
+    const rect = powCard.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -10;
+    const rotateY = ((x - centerX) / centerX) * 10;
+
+    powCard.style.setProperty('--tilt-x', rotateX + 'deg');
+    powCard.style.setProperty('--tilt-y', rotateY + 'deg');
+    powCard.classList.add('tilt-active');
+  });
+
+  powCard.addEventListener('mouseleave', () => {
+    powCard.classList.remove('tilt-active');
+    powCard.style.setProperty('--tilt-x', '0deg');
+    powCard.style.setProperty('--tilt-y', '0deg');
+  });
+}
+
+// ==================== SCANNING EFFECT ====================
+function startScanning(elementId) {
+  const el = document.getElementById(elementId);
+  if (el) el.classList.add('scanning-active');
+}
+
+function stopScanning(elementId) {
+  const el = document.getElementById(elementId);
+  if (el) el.classList.remove('scanning-active');
+}
+
+// ==================== MICRO-INTERACTIONS ====================
+function triggerShake(elementId) {
+  const el = document.getElementById(elementId);
+  if (el) {
+    el.classList.add('shake');
+    setTimeout(() => el.classList.remove('shake'), 500);
+  }
+}
+
+function triggerGlow(elementId) {
+  const el = document.getElementById(elementId);
+  if (el) {
+    el.classList.add('glow-sweep');
+    setTimeout(() => el.classList.remove('glow-sweep'), 1000);
+  }
+}
+
+function animateCounter(elementId, targetValue) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  
+  el.classList.add('counter-animate');
+  let current = 0;
+  const increment = targetValue / 30;
+  const timer = setInterval(() => {
+    current += increment;
+    if (current >= targetValue) {
+      el.textContent = targetValue;
+      clearInterval(timer);
+    } else {
+      el.textContent = Math.floor(current);
+    }
+  }, 30);
+}
 
 async function checkHealth() {
   try {
@@ -213,17 +304,30 @@ function applyLanguage(lang) {
 
 // ==================== TAB SWITCHING ====================
 function switchTab(tabId) {
-  currentTab = tabId;
-
+  if (currentTab === tabId) return;
+  
+  const currentContent = document.getElementById(`tab-${currentTab}`);
+  const newContent = document.getElementById(`tab-${tabId}`);
+  
+  // Animate out current tab
+  if (currentContent) {
+    currentContent.classList.add('leaving');
+    setTimeout(() => {
+      currentContent.classList.remove('active', 'leaving');
+    }, 150);
+  }
+  
   // Update nav pills
   document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
   const navBtn = document.getElementById(`nav-${tabId}`);
   if (navBtn) navBtn.classList.add('active');
-
-  // Update tab contents
-  document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-  const tabContent = document.getElementById(`tab-${tabId}`);
-  if (tabContent) tabContent.classList.add('active');
+  
+  currentTab = tabId;
+  
+  // Animate in new tab
+  if (newContent) {
+    newContent.classList.add('active');
+  }
 }
 
 // ==================== TOAST NOTIFICATIONS ====================
@@ -693,8 +797,10 @@ async function runJobRadar() {
 
   const spinner = document.getElementById('radar-spinner');
   const btn = document.getElementById('btn-radar-scan');
+  const jdTextarea = document.getElementById('radar-jd-text');
   spinner.classList.remove('hidden');
   btn.disabled = true;
+  startScanning('radar-jd-text');
 
   try {
     const formData = new FormData();
@@ -720,6 +826,7 @@ async function runJobRadar() {
   } finally {
     spinner.classList.add('hidden');
     btn.disabled = false;
+    stopScanning('radar-jd-text');
   }
 }
 
@@ -727,12 +834,13 @@ function renderRadarResults(data) {
   const score = data.safety_score || 50;
   const riskLevel = data.risk_level || 'Medium';
 
-  // Update Radial Gauge
+  // Update Radial Gauge with animation
   const gaugeFill = document.getElementById('gauge-fill');
   const scoreEl = document.getElementById('circle-score');
   const riskPill = document.getElementById('risk-pill');
 
-  scoreEl.textContent = score;
+  // Animate counter
+  animateCounter('circle-score', score);
   riskPill.textContent = `RISK: ${riskLevel.toUpperCase()}`;
 
   // Calculate circumference (2 * PI * 50 = 314.16)
@@ -834,6 +942,7 @@ async function runSkillCompiler() {
   const btn = document.getElementById('btn-compile-skill');
   spinner.classList.remove('hidden');
   btn.disabled = true;
+  startScanning('compile-target');
 
   try {
     const formData = new FormData();
@@ -857,6 +966,7 @@ async function runSkillCompiler() {
     showToast('Error: ' + error.message, 'error');
   } finally {
     spinner.classList.add('hidden');
+    stopScanning('compile-target');
     btn.disabled = false;
   }
 }
@@ -1068,8 +1178,10 @@ async function submitProofOfWork() {
 
   const spinner = document.getElementById('submit-spinner');
   const btn = document.getElementById('btn-submit-proof');
+  const submissionTextarea = document.getElementById('submission-code');
   spinner.classList.remove('hidden');
   btn.disabled = true;
+  startScanning('submission-code');
 
   try {
     const formData = new FormData();
@@ -1095,6 +1207,7 @@ async function submitProofOfWork() {
   } finally {
     spinner.classList.add('hidden');
     btn.disabled = false;
+    stopScanning('submission-code');
   }
 }
 
@@ -1120,8 +1233,9 @@ function renderVerdictAndPow(data, skillName) {
   document.getElementById('verdict-feedback').textContent = `💡 ${currentLanguage === 'vi' ? 'Phản hồi' : 'Feedback'}: ${data.feedback || 'No feedback provided.'}`;
 
   if (passed) {
-    // Unlock Grid Cell: Red -> Green
+    // Unlock Grid Cell: Red -> Green with glow effect
     unlockGridCell(selectedChallengeDay, score);
+    triggerGlow('pow-card');
 
     // Show PoW Card
     document.getElementById('pow-card').classList.remove('hidden');
@@ -1134,8 +1248,9 @@ function renderVerdictAndPow(data, skillName) {
 
     showToast(currentLanguage === 'vi' ? `🎉 Nghiệm thu ĐẠT! Ô lưới Ngày ${selectedChallengeDay} đã chuyển sang màu Xanh!` : `🎉 Verification PASSED! Day ${selectedChallengeDay} grid cell is now Green!`, 'success');
   } else {
-    // Keep Red Cell
+    // Keep Red Cell with shake effect
     document.getElementById('pow-card').classList.add('hidden');
+    triggerShake('verdict-box');
     showToast(currentLanguage === 'vi' ? `❌ Chưa đạt chuẩn (${score}/100). Hãy xem feedback và thử lại!` : `❌ Not passed (${score}/100). Check feedback and try again!`, 'error');
   }
 }

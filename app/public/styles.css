@@ -95,6 +95,121 @@ body {
   opacity: 0.12;
 }
 
+/* ==================== CURSOR SPOTLIGHT ==================== */
+.cursor-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(
+    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(56, 189, 248, 0.08) 0%,
+    rgba(168, 85, 247, 0.04) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.3s ease;
+}
+
+/* ==================== SCANNING LASER EFFECT ==================== */
+@keyframes scanLaser {
+  0% { transform: translateX(-100%); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+
+.scanning-active {
+  position: relative;
+  overflow: hidden;
+}
+
+.scanning-active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.15) 45%,
+    rgba(168, 85, 247, 0.25) 50%,
+    rgba(56, 189, 248, 0.15) 55%,
+    transparent 100%
+  );
+  animation: scanLaser 1.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* ==================== 3D TILT EFFECT ==================== */
+.tilt-card {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  transition: transform 0.1s ease;
+}
+
+.tilt-inner {
+  transition: transform 0.1s ease;
+  transform-style: preserve-3d;
+}
+
+.pow-card.tilt-active {
+  transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+
+/* ==================== TAB TRANSITIONS ==================== */
+.tab-content {
+  opacity: 0;
+  transform: translateX(20px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: none;
+}
+
+.tab-content.active {
+  opacity: 1;
+  transform: translateX(0);
+  display: block;
+}
+
+.tab-content.leaving {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+/* ==================== MICRO-INTERACTIONS ==================== */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+  20%, 40%, 60%, 80% { transform: translateX(5px); }
+}
+
+.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes glowSweep {
+  0% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+  50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.6); }
+  100% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+.glow-sweep {
+  animation: glowSweep 1s ease-out;
+}
+
+@keyframes counterUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.counter-animate {
+  animation: counterUp 0.6s ease-out;
+}
+
 /* ==================== HEADER ==================== */
 .header {
   position: sticky;
