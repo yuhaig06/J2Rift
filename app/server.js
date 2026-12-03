@@ -111,14 +111,89 @@ async function extractTextFromFile(file) {
   }
 }
 
+// ==================== RESILIENT MULTI-MODEL ENGINE ====================
+// Lớp 1: Multi-Model Fallback Chain
+const GEMMA_MODELS = [
+  'gemma-4-26b-a4b-it',  // Ưu tiên 1: Cân bằng tốc độ & độ thông minh
+  'gemma-4-31b-it',      // Ưu tiên 2: Dự phòng công suất lớn
+  'gemini-3.5-flash-lite', // Ưu tiên 3: Gemini flash lite ổn định
+  'gemini-3.1-flash-lite'  // Ưu tiên 4: Siêu tốc khi cao điểm
+];
+
+// Lớp 2: In-Memory Request Caching (TTL = 1 hour)
+const requestCache = new Map();
+const CACHE_TTL = 60 * 60 * 1000; // 1 hour
+
+function getCacheKey(prompt, agentType) {
+  // Simple hash function for prompt
+  let hash = 0;
+  const str = agentType + '|' + prompt;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash = hash & hash; // Convert to 32-bit integer
+  }
+  return hash.toString();
+}
+
+function getCachedResult(key) {
+  const cached = requestCache.get(key);
+  if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
+    return cached.data;
+  }
+  requestCache.delete(key);
+  return null;
+}
+
+function setCachedResult(key, data) {
+  requestCache.set(key, { data, timestamp: Date.now() });
+  // Cleanup old entries periodically
+  if (requestCache.size > 1000) {
+    const now = Date.now();
+    for (const [k, v] of requestCache.entries()) {
+      if (now - v.timestamp > CACHE_TTL) {
+        requestCache.delete(k);
+      }
+    }
+  }
+}
+
+// Lớp 3: Concurrency Limiter (max 3 concurrent AI calls)
+let activeRequests = 0;
+const MAX_CONCURRENT = 3;
+const requestQueue = [];
+
+async function acquireSlot() {
+  if (activeRequests < MAX_CONCURRENT) {
+    activeRequests++;
+    return;
+  }
+  return new Promise(resolve => {
+    requestQueue.push(resolve);
+  });
+}
+
+function releaseSlot() {
+  activeRequests--;
+  if (requestQueue.length > 0) {
+    const next = requestQueue.shift();
+    activeRequests++;
+    next();
+  }
+}
+
 // ==================== HEALTH CHECK ====================
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ok',
     system: 'J2Rift AI Engine',
     gemmaConnected: !!ai,
-    model: 'gemma-4-26b-a4b-it',
-    version: '2.0.0-flagship'
+    model: GEMMA_MODELS[0],
+    fallbackModels: GEMMA_MODELS.slice(1),
+    cacheSize: requestCache.size,
+    activeRequests: activeRequests,
+    queuedRequests: requestQueue.length,
+    version: '2.1.0-resilient'
   });
 });
 
@@ -145,21 +220,59 @@ app.post('/api/extract-text', upload.single('file'), async (req, res) => {
 
 // ==================== HELPER FOR GEMINI / GEMMA CALL ====================
 async function queryGemini(prompt, agentType = 'default') {
-  if (ai) {
-    try {
-      const response = await ai.models.generateContent({
-        model: 'gemma-4-26b-a4b-it',
-        contents: prompt,
-      });
-      return response.text;
-    } catch (err) {
-      console.error('Gemini API Error:', err.message);
-      throw new Error(`Gemini API call failed: ${err.message}`);
-    }
+  // Check cache first
+  const cacheKey = getCacheKey(prompt, agentType);
+  const cached = getCachedResult(cacheKey);
+  if (cached) {
+    console.log(`[CACHE HIT] ${agentType} - returning cached result`);
+    return cached;
   }
 
-  // High-fidelity J2Rift offline simulation fallback
-  return JSON.stringify(getSmartFallback(prompt, agentType));
+  if (!ai) {
+    // Offline simulation fallback
+    const fallbackResult = JSON.stringify(getSmartFallback(prompt, agentType));
+    setCachedResult(cacheKey, fallbackResult);
+    return fallbackResult;
+  }
+
+  // Acquire concurrency slot
+  await acquireSlot();
+  
+  try {
+    let lastError = null;
+    
+    // Try each model in fallback chain
+    for (const model of GEMMA_MODELS) {
+      try {
+        console.log(`[AI CALL] ${agentType} using model: ${model}`);
+        const response = await ai.models.generateContent({
+          model: model,
+          contents: prompt,
+        });
+        
+        const result = response.text;
+        setCachedResult(cacheKey, result);
+        console.log(`[AI SUCCESS] ${agentType} via ${model}`);
+        return result;
+      } catch (err) {
+        lastError = err;
+        console.warn(`[AI FAIL] ${agentType} model ${model}: ${err.message}`);
+        
+        // Try next model on ANY error (503, 429, 404, etc.)
+        console.log(`[FALLBACK] Trying next model for ${agentType}...`);
+        continue;
+      }
+    }
+    
+    // All models failed - graceful degradation
+    console.error(`[ALL MODELS FAILED] ${agentType}:`, lastError?.message);
+    const fallbackResult = JSON.stringify(getSmartFallback(prompt, agentType));
+    setCachedResult(cacheKey, fallbackResult);
+    return fallbackResult;
+    
+  } finally {
+    releaseSlot();
+  }
 }
 
 // ==================== AGENT 1: JOB & LEGAL TRAP RADAR ====================
@@ -518,7 +631,7 @@ if (process.env.VERCEL !== '1' && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
     console.log(`🚀 J2Rift AI Server running on http://localhost:${PORT}`);
     console.log(`🤖 Google Gemma AI Engine Status: ${ai ? 'CONNECTED' : 'OFFLINE SIMULATION MODE'}`);
     console.log(`🧠 Model: gemma-4-26b-a4b-it`);
-    console.log(`📦 Version: 2.0.0-flagship`);
+    console.log(`📦 Version: 2.1.0-resilient`);
     console.log(`====================================================`);
   });
 }
