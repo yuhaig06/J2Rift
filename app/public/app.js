@@ -3,7 +3,8 @@
 let currentTab = 'radar';
 let selectedChallengeDay = 1;
 let currentChallengeList = [];
-let currentLanguage = 'vi';
+let currentLanguage = localStorage.getItem('j2rift_lang') || 
+  (navigator.language?.startsWith('vi') ? 'vi' : 'en');
 let selectedFiles = {
   radar: null,
   compile: null,
@@ -272,6 +273,7 @@ async function checkHealth() {
 // ==================== LANGUAGE TOGGLE ====================
 function setLanguage(lang) {
   currentLanguage = lang;
+  localStorage.setItem('j2rift_lang', lang);
   applyLanguage(lang);
   
   // Update toggle buttons

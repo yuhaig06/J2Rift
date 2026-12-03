@@ -319,6 +319,71 @@ async function queryGemini(prompt, agentType = 'default', lang = 'vi', fileData 
 }
 
 // ==================== AGENT 1: JOB & LEGAL TRAP RADAR ====================
+// ==================== LANGUAGE DETECTION ====================
+function detectLanguage(text) {
+  if (!text) return 'en';
+  const lower = text.toLowerCase();
+  
+  // Vietnamese indicators
+  const viIndicators = ['việc', 'lao động', 'công ty', 'lương', 'thử việc', 'hợp đồng', 'bảo hiểm', 'nghỉ phép', 'tuyển dụng', 'ứng viên', 'kinh nghiệm', 'kỹ năng', 'mức lương', 'chế độ'];
+  const viCount = viIndicators.filter(w => lower.includes(w)).length;
+  
+  // Japanese indicators (hiragana, katakana, kanji common in job postings)
+  const jaIndicators = ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+  const jaCount = jaIndicators.filter(w => text.includes(w)).length;
+  
+  // Korean indicators (hangul syllables common in job postings)
+  const koIndicators = ['채용', '급여', '경력', '기술', '회사', '정규직', '계약', '복지', '연봉', '경험', '자격', '우대'];
+  const koCount = koIndicators.filter(w => text.includes(w)).length;
+  
+  // Chinese indicators (simplified Chinese common characters)
+  const zhIndicators = ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+  const zhCount = zhIndicators.filter(w => text.includes(w)).length;
+  
+  // Determine language by highest count
+  const counts = { vi: viCount, ja: jaCount, ko: koCount, zh: zhCount };
+  const maxLang = Object.entries(counts).reduce((a, b) => a[1] > b[1] ? a : b);
+  
+  // Require minimum threshold to avoid false positives
+  if (maxLang[1] > 3) return maxLang[0];
+  return 'en';
+}
+
+// Get appropriate legal framework based on language
+function getLegalFramework(lang, jdText) {
+  const detectedLang = detectLanguage(jdText || '');
+  
+  // If user explicitly chose VI/EN, respect that for response language
+  // But use detected language for legal context if different
+  if (detectedLang === 'vi' || lang === 'vi') {
+    return {
+      legalContext: `Bộ luật Lao động Việt Nam 2019:
+- Điều 17: Cấm giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ; cấm buộc đặt cọc tiền/tài sản.
+- Điều 25: Thời gian thử việc tối đa 60 ngày (trình độ cao đẳng trở lên), 30 ngày (trung cấp/công nhân kỹ thuật), 6 ngày (lao động khác).
+- Điều 26: Tiền lương thử việc ít nhất bằng 85% mức lương của công việc đó.
+- Điều 62: Hợp đồng đào tạo nghề phải lập thành văn bản, chỉ được yêu cầu hoàn trả chi phí đào tạo thực tế có chứng từ hợp lệ, cấm phạt vi phạm hợp đồng trái luật.
+- Luật BHXH: Hợp đồng từ đủ 01 tháng trở lên bắt buộc đóng BHXH.`,
+      responseLang: lang === 'en' ? 'en' : 'vi',
+      detectedLang: 'vi'
+    };
+  }
+  
+  // For English or other languages, use general international labor standards
+  return {
+    legalContext: `International Labor Standards & Best Practices:
+- Fair Compensation: Salary must be clearly stated, no hidden deductions
+- Working Hours: Standard 40-44 hours/week, overtime must be compensated
+- Probation: Typically 3-6 months, must be clearly defined
+- Benefits: Health insurance, paid leave, retirement contributions
+- Non-compete: Must be reasonable in scope and duration
+- Termination: Notice period and severance must be specified
+- Anti-discrimination: Equal opportunity regardless of gender, age, ethnicity`,
+    responseLang: detectedLang === 'en' ? 'en' : detectedLang,
+    detectedLang: detectedLang
+  };
+}
+
+// ==================== AGENT 1: JOB & LEGAL TRAP RADAR ====================
 app.post('/api/radar', upload.single('file'), async (req, res) => {
   try {
     let jobDescription = req.body.jobDescription || '';
@@ -341,18 +406,28 @@ app.post('/api/radar', upload.single('file'), async (req, res) => {
     const { jobTitle, companyName, contractType, lang = 'vi' } = req.body || {};
     const normalizedLang = lang === 'en' ? 'en' : 'vi';
 
-    const langInstruction = normalizedLang === 'vi'
+    // Detect language and get appropriate legal framework
+    const legalInfo = getLegalFramework(normalizedLang, jobDescription);
+    
+    // Response language: use user's choice if VI/EN, otherwise detected language
+    const responseLang = normalizedLang === 'vi' ? 'vi' : 
+                        normalizedLang === 'en' ? 'en' : 
+                        legalInfo.detectedLang;
+
+    const langInstruction = responseLang === 'vi'
       ? 'BẮT BUỘC viết toàn bộ giá trị chuỗi trong JSON bằng Tiếng Việt tự nhiên, súc tích, đi thẳng vào trọng tâm (mỗi ý tối đa 2 câu để tải nhanh).'
+      : responseLang === 'ja'
+      ? 'Write all JSON string values in natural Japanese (), concise and professional.'
+      : responseLang === 'ko'
+      ? 'Write all JSON string values in natural Korean (한국어), concise and professional.'
+      : responseLang === 'zh'
+      ? 'Write all JSON string values in natural Chinese (), concise and professional.'
       : 'Write all JSON string values in concise, sharp English (max 2 sentences per item).';
 
-    const prompt = `You are J2Rift's Legal & Job Trap Radar (Agent 1), an elite Senior Legal & HR Auditor AI specializing in Vietnamese Labor Law 2019.
+    const prompt = `You are J2Rift's Legal & Job Trap Radar (Agent 1), an elite Senior Legal & HR Auditor AI.
 
-CĂN CỨ PHÁP LÝ BẮT BUỘC (Bộ luật Lao động 2019):
-- Điều 17: Cấm giữ bản chính giấy tờ tùy thân, văn bằng, chứng chỉ; cấm buộc đặt cọc tiền/tài sản.
-- Điều 25: Thời gian thử việc tối đa 60 ngày (trình độ cao đẳng trở lên), 30 ngày (trung cấp/công nhân kỹ thuật), 6 ngày (lao động khác).
-- Điều 26: Tiền lương thử việc ít nhất bằng 85% mức lương của công việc đó.
-- Điều 62: Hợp đồng đào tạo nghề phải lập thành văn bản, chỉ được yêu cầu hoàn trả chi phí đào tạo thực tế có chứng từ hợp lệ, cấm phạt vi phạm hợp đồng trái luật.
-- Luật BHXH: Hợp đồng từ đủ 01 tháng trở lên bắt buộc đóng BHXH.
+PHÁP LÝ ÁP DỤNG:
+${legalInfo.legalContext}
 
 ${langInstruction}
 
@@ -390,8 +465,8 @@ Respond ONLY with valid JSON matching this schema:
   ]
 }`;
 
-    const rawText = await queryGemini(prompt, 'radar', normalizedLang, fileData);
-    const parsed = extractJson(rawText) || getSmartFallback(prompt, 'radar', normalizedLang);
+    const rawText = await queryGemini(prompt, 'radar', responseLang, fileData);
+    const parsed = extractJson(rawText) || getSmartFallback(prompt, 'radar', responseLang);
 
     res.json({
       agent: 'JobTrapRadar',
@@ -420,6 +495,12 @@ app.post('/api/compile', upload.single('file'), async (req, res) => {
     const { targetPosition, currentSkills, preferredLanguage, lang = 'vi' } = req.body || {};
     const normalizedLang = lang === 'en' ? 'en' : 'vi';
 
+    // Detect language from JD if available
+    const detectedLang = detectLanguage(jobDescription || targetPosition || '');
+    const responseLang = normalizedLang === 'vi' ? 'vi' : 
+                        normalizedLang === 'en' ? 'en' : 
+                        detectedLang;
+
     // Parse currentSkills - can be array or JSON string
     let skillsArray = [];
     if (Array.isArray(currentSkills)) {
@@ -432,8 +513,14 @@ app.post('/api/compile', upload.single('file'), async (req, res) => {
       }
     }
 
-    const langInstruction = normalizedLang === 'vi'
+    const langInstruction = responseLang === 'vi'
       ? 'BẮT BUỘC viết toàn bộ giá trị chuỗi trong JSON bằng Tiếng Việt tự nhiên, súc tích.'
+      : responseLang === 'ja'
+      ? 'Write all JSON string values in natural Japanese, concise and professional.'
+      : responseLang === 'ko'
+      ? 'Write all JSON string values in natural Korean, concise and professional.'
+      : responseLang === 'zh'
+      ? 'Write all JSON string values in natural Chinese, concise and professional.'
       : 'Write all JSON string values in concise, sharp English.';
 
     const prompt = `You are J2Rift's Reverse Skill Compiler (Agent 2), an elite Technical Curriculum Architect AI.
@@ -475,7 +562,7 @@ Respond ONLY with valid JSON matching this schema:
   "estimated_weeks_to_mvp": "4-6 Weeks"
 }`;
 
-    const rawText = await queryGemini(prompt, 'compile', normalizedLang, fileData);
+    const rawText = await queryGemini(prompt, 'compile', responseLang, fileData);
     const parsed = extractJson(rawText) || getSmartFallback(prompt, 'compile', normalizedLang);
     const normalized = normalizeCompileResponse(parsed);
 
@@ -507,8 +594,20 @@ app.post('/api/verify', upload.single('file'), async (req, res) => {
     const { requirementPrompt, submissionTitle, targetSkill, lang = 'vi' } = req.body || {};
     const normalizedLang = lang === 'en' ? 'en' : 'vi';
 
-    const langInstruction = normalizedLang === 'vi'
+    // Detect language from submission content
+    const detectedLang = detectLanguage(submissionText || requirementPrompt || '');
+    const responseLang = normalizedLang === 'vi' ? 'vi' : 
+                        normalizedLang === 'en' ? 'en' : 
+                        detectedLang;
+
+    const langInstruction = responseLang === 'vi'
       ? 'BẮT BUỘC viết toàn bộ giá trị chuỗi trong JSON bằng Tiếng Việt tự nhiên, súc tích.'
+      : responseLang === 'ja'
+      ? 'Write all JSON string values in natural Japanese, concise and professional.'
+      : responseLang === 'ko'
+      ? 'Write all JSON string values in natural Korean, concise and professional.'
+      : responseLang === 'zh'
+      ? 'Write all JSON string values in natural Chinese, concise and professional.'
       : 'Write all JSON string values in concise, sharp English.';
 
     const prompt = `You are J2Rift's Red-Grid Proof Engine (Agent 3), an uncompromising Tech Lead & Engineering Manager AI.
@@ -544,7 +643,7 @@ Respond ONLY with valid JSON matching this schema:
   "earned_badge": "Certified Builder" | null
 }`;
 
-    const rawText = await queryGemini(prompt, 'verify', normalizedLang, fileData);
+    const rawText = await queryGemini(prompt, 'verify', responseLang, fileData);
     const parsed = extractJson(rawText) || {
       passed: submissionText.length > 30,
       score: submissionText.length > 30 ? 92 : 40,
