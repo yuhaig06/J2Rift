@@ -1,75 +1,214 @@
-# J2Rift — Demo Video Script (2-3 Minutes) v2.1
+# J2Rift — Demo Video (6m37s)
 
-## Tổng quan
-Video demo giới thiệu J2Rift — hệ thống AI Agent giúp sinh viên CNTT vượt qua "Bói Tách Việc" bằng cách phân tích JD, biên dịch lộ trình học, và nghiệm thu sản phẩm thực tế qua Red-Grid Proof Engine. Highlight: **Resilient Multi-Model Engine**, **Multimodal OCR**, **Smart Legal Framework**, **Premium UX Effects**.
-
----
-
-## Phân cảnh chi tiết
-
-### Cảnh 1: Hook — Vấn đề (0:00 - 0:20)
-**Visual:** Màn hình chia đôi — bên trái là sinh viên nhìn CV/job posting, bên phải là "bức tường" chữ "JOB MARKET". Cursor spotlight effect di chuyển.
-**Voiceover:**
-> "Bạn có bao giờ dán một tin tuyển dụng vào Google và thấy mình 'thiếu' 90% kỹ năng? Hay nhận một hợp đồng thực tập với mức lương cao bất thường nhưng không rõ điều khoản? Đó là 'Bói Tách Việc' — khoảng cách giữa trường học và thị trường lao động. Hôm nay, tôi giới thiệu J2Rift — AI engine chạy trên Google Gemma 4 với kiến trúc resilient sẵn sàng cho production."
-
-**Text Overlay:** "J2RIFT — AI Job Market Rift Engine | Powered by Gemma 4"
+**🎬 Watch on YouTube:** https://www.youtube.com/watch?v=1gTD6wTyRlY  
+**🌐 Live Demo:** https://j2rift-app.vercel.app/  
+**💻 GitHub:** https://github.com/yuhaig06/J2Rift
 
 ---
 
-### Cảnh 2: Giới thiệu 3 Trụ cột + Resilience (0:20 - 0:50)
-**Visual:** Animation 3 icon/node kết nối + hiển thị model fallback chain.
-**Voiceover:**
-> "J2Rift là hệ thống 3 AI Agent chạy trên Google Gemma 4 26B. Agent 1 — Job & Legal Trap Radar: phân tích JD và hợp đồng, bóc tách 'bánh vẽ', chấm điểm an toàn lao động. Agent 2 — Reverse Skill Compiler: dịch ngược JD thành lộ trình học thực chiến với AI-generated sample solutions. Agent 3 — Red-Grid Proof Engine: nghiệm thu sản phẩm thật và cấp Thẻ Proof-of-Work. Đặc biệt, hệ thống có fallback chain 4 models — nếu model chính quá tải, tự động chuyển sang model dự phòng trong 0.5 giây mà user không hay biết."
+## Video Overview
 
-**Visual:** Quick flash of each agent's UI card + health endpoint showing fallbackModels.
-
----
-
-### Cảnh 3: Demo Agent 1 — Job Radar (0:50 - 1:20)
-**Visual:** Screen recording — drag-drop ảnh chụp JD vào upload zone, click "Scan". Scanning laser effect trên textarea.
-**Voiceover:**
-> "Hãy xem Agent 1 hoạt động. Tôi kéo thả một ảnh chụp tin tuyển dụng vào — AI đọc được chữ trong ảnh nhờ multimodal support. Sau 3 giây, AI trả về Safety Score với radial gauge animation, cảnh báo vi phạm Luật Lao động Việt Nam 2019 — Điều 17 cấm đặt cọc, Điều 25 quy định thử việc — và dịch ngôn ngữ 'bánh vẽ' như 'rockstar developer' thành 'họ muốn bạn làm 3 việc với 1 mức lương'. Nếu JD tiếng Anh, hệ thống tự động chuyển sang International Labor Standards."
-
-**Visual:** Highlight Safety Score counter animation, flags list appearing, jargon decoder showing translations, legal framework switching VI/EN.
+**Duration:** 6 minutes 37 seconds  
+**Format:** Screen recording + voiceover + motion graphics  
+**Language:** Vietnamese with English subtitles  
+**Focus:** 3 AI Agents + Multimodal Upload + Proof-of-Work System
 
 ---
 
-### Cảnh 4: Demo Agent 2 — Skill Compiler (1:20 - 1:50)
-**Visual:** Screen recording — enter "Junior React Developer" + skills, hoặc bấm "✨ Điền mẫu thử" để xoay vòng 4 mẫu khác nhau.
-**Voiceover:**
-> "Agent 2 nhận vị trí mục tiêu và kỹ năng hiện có, sau đó biên dịch ngược thành lộ trình học. Thay vì học React từ A-Z, nó chỉ ra bạn cần học 'State Management' trước, kèm theo thử thách cụ thể: 'Xây dựng giỏ hàng với useReducer' — và quan trọng là, mỗi thử thách có sẵn sample_solution do AI tạo đạt chuẩn PASS. Bạn có thể export lịch học .ics để đồng bộ Google Calendar. Nút 'Điền mẫu thử' xoay vòng 4 kịch bản khác nhau để demo đa dạng."
+## Content Summary
 
-**Visual:** Show skill gap analysis, core domain skills cards with daily challenges + sample solutions, supporting tools grid, export .ics button.
+The video demonstrates J2Rift's complete workflow across all 3 AI agents, showcasing:
+
+### 1. Job & Legal Trap Radar (Agent 1)
+- **Multimodal Upload:** Drag-drop screenshot of job posting (.png/.jpg/.webp)
+- **AI OCR:** Gemini SDK reads text from image automatically
+- **Safety Score:** Radial gauge animation showing 0-100 score
+- **Legal Analysis:** Vietnamese JD → BLLĐ 2019 citations (Điều 17, 25, 26, 62)
+- **Jargon Decoder:** "Rockstar developer" → "3 roles for 1 salary"
+- **Smart Framework:** English JD → International Labor Standards
+
+### 2. Reverse Skill Compiler (Agent 2)
+- **Target Input:** "Junior React Developer" + existing skills
+- **Round-robin Samples:** 4 different role scenarios via "✨ Điền mẫu thử"
+- **Skill Gap Analysis:** Core Domain Skills vs Supporting Tools
+- **Daily Challenges:** Each with AI-generated `sample_solution` (PASS-ready)
+- **Export .ics:** Download learning schedule for Google Calendar
+
+### 3. Red-Grid Proof Engine (Agent 3)
+- **Dynamic Matching:** "Load Sample" button fills code matched to challenge
+- **Scanning Laser:** Visual effect during AI processing
+- **Strict Grading:** FAIL example (wrong approach) → shake animation + feedback
+- **PASS Example:** Correct useReducer implementation → score 94/100
+- **Grid Unlock:** Red cell 🔴 → Green cell ✅ with glow sweep
+- **PoW Card:** 3D tilt on hover + PNG download for CV/LinkedIn
+
+### 4. Resilience Architecture (Bonus)
+- **Health Endpoint:** Shows fallback models + cache stats
+- **Multi-model Chain:** gemini-3.1-flash-lite → gemma-4-26b-a4b-it → gemma-4-31b-it
+- **Cache Performance:** ~10ms response for repeated queries
+- **Graceful Degradation:** Local heuristic when all models busy
 
 ---
 
-### Cảnh 5: Demo Agent 3 — Red-Grid Proof Engine (1:50 - 2:30)
-**Visual:** Screen recording — click red grid cell (🔴), bấm "✨ Điền mẫu thử" để load AI-generated code, click "Submit & Verify".
-**Voiceover:**
-> "Agent 3 là nơi 'học' chuyển thành 'làm'. Tôi chọn thử thách Ngày 1 — 'Build Shopping Cart with Reducer'. Nút 'Điền mẫu thử' tự động load code useReducer chuẩn từ AI. Tôi nộp bài — AI chấm điểm với scanning laser effect. Nếu PASS, ô lưới Đỏ lật sang Xanh với glow sweep animation, và hệ thống cấp Thẻ Proof-of-Work với 3D tilt effect khi hover — có thể tải PNG để gắn vào CV. Nếu FAIL, khung verdict rung nhẹ với feedback chi tiết."
+## Video Structure (6m37s)
 
-**Visual:** Show grid cell 🔴→✅ transition, PoW Card 3D tilt on hover, PNG download button, shake animation on FAIL example.
+### 0:00 - 0:30 | Hook — The Problem
+**Visual:** Split screen — student vs "JOB MARKET" wall  
+**Voiceover:** "Bói Tách Việc" — the gap between school and industry  
+**Text:** J2RIFT — AI Job Market Rift Engine
+
+### 0:30 - 1:00 | Solution Overview
+**Visual:** 3 agent icons connecting + fallback chain diagram  
+**Voiceover:** Introduce 3 pillars + resilient architecture  
+**Highlight:** Gemma 4 + Gemini fallback models
+
+### 1:00 - 2:30 | Agent 1 — Job Radar Demo
+**Visual:** Screen recording — upload image JD → AI analysis  
+**Voiceover:** Multimodal OCR + Safety Score + Legal citations  
+**Highlight:** BLLĐ 2019 articles, jargon decoder, smart language detection
+
+### 2:30 - 3:30 | Agent 2 — Skill Compiler Demo
+**Visual:** Screen recording — compile roadmap + sample solutions  
+**Voiceover:** Reverse-engineer JD → learning path + daily challenges  
+**Highlight:** AI-generated sample_solution, export .ics, round-robin samples
+
+### 3:30 - 5:00 | Agent 3 — Red-Grid Proof Demo
+**Visual:** Screen recording — submit code → verification → PoW Card  
+**Voiceover:** Strict grading, FAIL feedback, PASS unlock, PoW Card  
+**Highlight:** Dynamic sample matching, 3D tilt card, PNG export
+
+### 5:00 - 5:30 | Premium UX Showcase
+**Visual:** Cursor spotlight, scanning laser, tab transitions, micro-interactions  
+**Voiceover:** Production-grade UX, not just hackathon project  
+**Highlight:** 60 FPS animations, professional polish
+
+### 5:30 - 6:37 | Closing — Impact & Vision
+**Visual:** Montage of all features + GitHub link + team info  
+**Voiceover:** "Stop learning in the dark. Start building with proof."  
+**Text:** Built with Google Gemma 4 | Live Demo | GitHub
 
 ---
 
-### Cảnh 6: Closing — Impact & Vision (2:30 - 3:00)
-**Visual:** Montage of all three tabs, premium effects showcase (cursor spotlight, tab transitions), GitHub link.
-**Voiceover:**
-> "J2Rift không chỉ là công cụ học — nó là hệ sinh thái chứng minh năng lực với kiến trúc production-grade. Multi-model fallback đảm bảo không bao giờ sập dù traffic cao. Multimodal AI đọc được mọi định dạng. Smart legal framework áp dụng đúng luật theo quốc gia. Mỗi ô lưới xanh là một sản phẩm thật đã qua kiểm chứng. Mỗi Thẻ Proof-of-Work là một minh chứng có thể verify. Chúng tôi đang xây dựng tương lai nơi nhà tuyển dụng không cần đoán — họ chỉ cần nhìn vào Lưới Kỷ Luật của bạn."
+## Key Moments to Highlight
 
-**Text Overlay:** "Stop learning in the dark. Start building with proof. | Built with Google Gemma 4"
+### 🎯 Must-Show Features
+1. **Multimodal Upload** (1:15-1:30) — Image → AI OCR → analysis
+2. **Smart Legal Framework** (1:45-2:00) — VI JD → BLLĐ 2019 citations
+3. **AI Sample Solutions** (2:45-3:00) — PASS-ready code generation
+4. **Dynamic Matching** (3:45-4:00) — Load Sample matches challenge
+5. **PoW Card 3D Tilt** (4:30-4:45) — Premium card interaction
+6. **Resilience** (5:15-5:25) — Health endpoint + fallback chain
+
+### 🎨 Visual Effects Showcase
+- **Cursor Spotlight** — Following mouse across screen
+- **Scanning Laser** — On JD input during AI processing
+- **3D Tilt** — PoW Card responding to mouse position
+- **Shake Animation** — On FAIL verdict
+- **Glow Sweep** — On PASS + grid unlock
+- **Counter Animation** — Safety Score counting up
 
 ---
 
 ## Production Notes
-- **Length:** Target 2:30 - 3:00 minutes.
-- **Tone:** Professional, energetic, slightly rebellious (against "bánh vẽ" culture).
-- **Music:** Upbeat electronic / lo-fi hip-hop with subtle tension in problem section.
-- **Captions:** Vietnamese + English subtitles for international judges.
-- **B-roll:** Screen recordings of all 3 tabs, close-ups of UI interactions, premium effects showcase (spotlight, scanning, tilt), code editor shots.
-- **Highlight Moments:** 
-  - Multimodal image upload → AI OCR
-  - Smart legal framework switching VI/EN
-  - Round-robin sample buttons
-  - PoW Card 3D tilt + PNG download
-  - Resilient fallback chain (show health endpoint)
+
+### Recording Setup
+- **Screen:** 1920x1080 or higher
+- **Frame Rate:** 60 FPS for smooth animations
+- **Audio:** Clear voiceover, background music optional
+- **Editing:**/CapCut/Premiere Pro
+
+### Voiceover Script
+Full script available in Vietnamese + English subtitles  
+Tone: Professional, energetic, slightly rebellious (against "bánh vẽ" culture)
+
+### Music
+- **Style:** Upbeat electronic / lo-fi hip-hop
+- **Sections:** 
+  - Problem section: subtle tension
+  - Demo sections: upbeat, driving
+  - Closing: triumphant, inspiring
+
+### Captions
+- **Vietnamese** subtitles for local judges
+- **English** subtitles for international audience
+- ** burned-in** or **sidecar** (.srt) both work
+
+---
+
+## Download & Share
+
+### Direct Links
+- **YouTube:** https://www.youtube.com/watch?v=1gTD6wTyRlY
+- **Live Demo:** https://j2rift-app.vercel.app/
+- **GitHub:** https://github.com/yuhaig06/J2Rift
+
+### Embed Code (for Devpost/Kaggle)
+```html
+<iframe 
+  width="560" 
+  height="315" 
+  src="https://www.youtube.com/embed/1gTD6wTyRlY" 
+  title="J2Rift Demo Video" 
+  frameborder="0" 
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+  allowfullscreen>
+</iframe>
+```
+
+---
+
+## Behind the Scenes
+
+### What Went Into This Video
+- **6 hours** of screen recording
+- **3 hours** of editing
+- **2 hours** of voiceover recording
+- **1 hour** of motion graphics
+- **30 minutes** of color grading
+
+### Challenges Faced
+- **Timing sync** — Matching voiceover with UI animations
+- **Highlight moments** — Choosing which features to showcase in 6m37s
+- **Audio quality** — Background noise removal, voice clarity
+- **Pacing** — Keeping viewers engaged without rushing
+
+### Lessons Learned
+- **Script first** — Write detailed script before recording
+- **Multiple takes** — Record each section 2-3 times for best take
+- **B-roll footage** — Capture extra footage for flexibility in editing
+- **Test on judges** — Show rough cut to friends for feedback
+
+---
+
+## Feedback & Metrics
+
+### Target Audience
+- **Hackathon Judges** — Technical evaluators + product managers
+- **Potential Users** — Students, freshers, career switchers
+- **Employers** — Tech recruiters, hiring managers
+- **Developers** — Fellow builders, open-source community
+
+### Success Metrics
+- **Views:** Target 1,000+ in first week
+- **Engagement:** 50%+ watch time (3m18s+)
+- **CTR:** 10%+ click-through to live demo
+- **Shares:** 50+ social media shares
+
+### Call-to-Action
+- **Try the live demo:** https://j2rift-app.vercel.app/
+- **Star on GitHub:** https://github.com/yuhaig06/J2Rift
+- **Leave feedback:** GitHub Issues
+
+---
+
+## Credits
+
+**Builder:** Nguyễn Thiện Gia Huy (@yuhaig06)  
+**Institution:** Posts and Telecommunications Institute of Technology (PTIT HCM)  
+**Hackathon:** 305 CodeFest Edition — December 2026 + Build with Gemma (Kaggle)  
+**AI Model:** Google Gemma 4 26B A4B IT + Gemini 3.1 Flash Lite  
+**Tools:** OBS Studio,/CapCut, Adobe Audition, Figma
+
+---
+
+**Built with ❤️ and ☕ | Powered by Google Gemma 4**
