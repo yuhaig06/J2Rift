@@ -94,18 +94,20 @@
           
           <div class="form-group">
             <label data-i18n="radar.jobTitle">Vị trí ứng tuyển (Target Role)</label>
-            <input type="text" id="radar-job-title" class="form-input" data-i18n-placeholder="radar.jobTitlePh" placeholder="Ví dụ: Junior Frontend Developer..." value="Junior Software Engineer">
+            <input type="text" id="radar-job-title" class="form-input" data-i18n-placeholder="radar.jobTitlePh" placeholder="Ví dụ: Junior Frontend Developer...">
           </div>
 
           <div class="form-group">
             <label data-i18n="radar.company">Tên công ty / Đơn vị tuyển dụng</label>
-            <input type="text" id="radar-company" class="form-input" data-i18n-placeholder="radar.companyPh" placeholder="Ví dụ: Tech Startup XYZ..." value="RiftTech Labs">
+            <input type="text" id="radar-company" class="form-input" data-i18n-placeholder="radar.companyPh" placeholder="Ví dụ: Tech Startup XYZ...">
           </div>
 
           <div class="form-group">
             <label data-i18n="radar.jdText">Nội dung JD / Hợp đồng thực tập</label>
             <textarea id="radar-jd-text" class="form-textarea" rows="6" data-i18n-placeholder="radar.jdPh" placeholder="Dán toàn bộ nội dung tin tuyển dụng..."></textarea>
           </div>
+
+          <button class="btn-ghost btn-small btn-sample" onclick="fillRadarSample()" data-i18n="radar.sampleBtn">✨ Điền mẫu thử</button>
 
           <!-- File Upload Zone -->
           <div class="file-upload-zone" id="radar-upload-zone">
@@ -190,13 +192,15 @@
           
           <div class="form-group">
             <label data-i18n="compile.target">Vị trí mục tiêu (Target Job Title)</label>
-            <input type="text" id="compile-target" class="form-input" data-i18n-placeholder="compile.targetPh" placeholder="Ví dụ: Junior BI Analyst..." value="Junior React / Web Developer">
+            <input type="text" id="compile-target" class="form-input" data-i18n-placeholder="compile.targetPh" placeholder="Ví dụ: Junior BI Analyst...">
           </div>
 
           <div class="form-group">
             <label data-i18n="compile.skills">Kỹ năng hiện có của bạn (Existing Skills)</label>
-            <input type="text" id="compile-skills" class="form-input" data-i18n-placeholder="compile.skillsPh" placeholder="Phân cách bằng dấu phẩy..." value="HTML, CSS, JavaScript">
+            <input type="text" id="compile-skills" class="form-input" data-i18n-placeholder="compile.skillsPh" placeholder="Phân cách bằng dấu phẩy...">
           </div>
+
+          <button class="btn-ghost btn-small btn-sample" onclick="fillCompileSample()" data-i18n="compile.sampleBtn">✨ Điền mẫu thử</button>
 
           <!-- File Upload Zone -->
           <div class="file-upload-zone" id="compile-upload-zone">
@@ -296,6 +300,8 @@
               <label data-i18n="verify.submissionLabel">Gửi bài làm thực tế (Code, SQL, JSON, Report...) vào ô dưới đây</label>
               <textarea id="submission-code" class="form-textarea code-input" rows="7" data-i18n-placeholder="verify.submissionPh" placeholder="// Dán code hoặc sản phẩm thực tế của bạn tại đây..."></textarea>
             </div>
+
+            <button class="btn-ghost btn-small btn-sample" onclick="fillVerifySample()" data-i18n="verify.sampleBtn">✨ Điền mẫu thử</button>
 
             <!-- File Upload Zone -->
             <div class="file-upload-zone compact" id="verify-upload-zone">

@@ -38,6 +38,7 @@ const translations = {
     'radar.jargonTitle': '🔍 Giải Mã "Bánh Vẽ" & Ngôn Ngữ HR',
     'radar.questionsTitle': '❓ Câu Hỏi Phản Biện Cho Ứng Viên',
     'radar.copyQuestions': '📋 Copy All',
+    'radar.sampleBtn': '✨ Điền mẫu thử',
     'compile.badge': 'AGENT 2 • REVERSE SKILL COMPILER',
     'compile.title': 'Biên Dịch Nghịch Lộ Trình Kỹ Năng Thực Chiến',
     'compile.desc': 'Từ vị trí mục tiêu trên thị trường lao động, AI trích xuất cốt lõi kỹ năng nghiệp vụ (Domain Skills) và công cụ hỗ trợ (Supporting Tools) kèm bài tập thử thách theo ngày.',
@@ -58,6 +59,7 @@ const translations = {
     'compile.skillsTitle': '🔥 Core Domain Skills',
     'compile.toolsTitle': '🛠️ Supporting Tools',
     'compile.exportICS': '📅 Export .ics',
+    'compile.sampleBtn': '✨ Điền mẫu thử',
     'verify.badge': 'AGENT 3 • RED-GRID PROOF ENGINE',
     'verify.title': 'Nghiệm Thu Nghiêm Khắc & Cổng Lưới Đỏ - Xanh',
     'verify.desc': 'Nộp sản phẩm thực tế (Code, Bảng số liệu, Báo cáo, Ảnh chụp) cho thử thách hôm nay. Nghiệm thu đạt S2 mở khóa ô lưới Đỏ thành Xanh và cấp Thẻ Proof-of-Work (PoW Card) kèm Digital Signature.',
@@ -73,7 +75,8 @@ const translations = {
     'verify.emptyTitle': 'Chọn một thử thách từ Lưới Kỷ Luật',
     'verify.emptyDesc': 'Nhấp vào ô màu Đỏ trên bảng bên trái để bắt đầu xây dựng sản phẩm và nhận Thẻ Proof-of-Work.',
     'verify.copyCard': '📋 Copy',
-    'verify.downloadCard': '🖼️ PNG'
+    'verify.downloadCard': '🖼️ PNG',
+    'verify.sampleBtn': '✨ Điền mẫu thử'
   },
   en: {
     'tagline': 'AI Job Market Rift Engine',
@@ -101,6 +104,7 @@ const translations = {
     'radar.jargonTitle': '🔍 Decoded "Hype" & HR Language',
     'radar.questionsTitle': '❓ Questions to Challenge HR',
     'radar.copyQuestions': '📋 Copy All',
+    'radar.sampleBtn': '✨ Load Sample',
     'compile.badge': 'AGENT 2 • REVERSE SKILL COMPILER',
     'compile.title': 'Reverse-Engineer Your Skill Roadmap',
     'compile.desc': 'From target job market position, AI extracts core domain skills and supporting tools with daily real-world challenges.',
@@ -121,6 +125,7 @@ const translations = {
     'compile.skillsTitle': '🔥 Core Domain Skills',
     'compile.toolsTitle': '🛠️ Supporting Tools',
     'compile.exportICS': '📅 Export .ics',
+    'compile.sampleBtn': '✨ Load Sample',
     'verify.badge': 'AGENT 3 • RED-GRID PROOF ENGINE',
     'verify.title': 'Rigorous Verification & Red-Green Grid Gate',
     'verify.desc': 'Submit real artifacts (Code, Data, Reports, Screenshots) for today\'s challenge. Pass S2 to unlock Red grid cells to Green and earn a Proof-of-Work Card with Digital Signature.',
@@ -136,7 +141,8 @@ const translations = {
     'verify.emptyTitle': 'Select a challenge from the Grid',
     'verify.emptyDesc': 'Click a Red cell on the left to start building your product and earn a Proof-of-Work Card.',
     'verify.copyCard': '📋 Copy',
-    'verify.downloadCard': '🖼️ PNG'
+    'verify.downloadCard': '🖼️ PNG',
+    'verify.sampleBtn': '✨ Load Sample'
   }
 };
 
@@ -291,6 +297,92 @@ function handleFileSelect(file, type, display) {
   display.textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
   display.classList.remove('hidden');
   showToast(`Đã chọn file: ${file.name}`, 'success');
+}
+
+// ==================== SAMPLE DATA FILLERS ====================
+function fillRadarSample() {
+  document.getElementById('radar-job-title').value = 'Junior Frontend Developer';
+  document.getElementById('radar-company').value = 'RiftTech Labs';
+  document.getElementById('radar-jd-text').value = `Junior Frontend Developer - RiftTech Labs
+
+We are looking for a Junior Frontend Developer to join our fast-paced startup team.
+
+Requirements:
+- 1-2 years experience with React, JavaScript, HTML/CSS
+- Must be available to work 10-12 hours per day, 6 days a week
+- Willingness to learn quickly in a high-pressure environment
+- Must provide original degree/certificates and a refundable deposit of 2,000,000 VND for training
+
+Benefits:
+- Competitive salary (negotiable based on performance)
+- Opportunity to work with cutting-edge technologies
+- Flexible working hours (when project demands)
+- Stock options after probation period
+
+Note: Probation period is 3 months. During this time, you will receive 70% of the official salary.
+You must bring all original documents to the office on your first day.`;
+  showToast(currentLanguage === 'vi' ? 'Đã điền dữ liệu mẫu Radar!' : 'Radar sample data loaded!', 'info');
+}
+
+function fillCompileSample() {
+  document.getElementById('compile-target').value = 'Junior React / Web Developer';
+  document.getElementById('compile-skills').value = 'HTML, CSS, JavaScript';
+  showToast(currentLanguage === 'vi' ? 'Đã điền dữ liệu mẫu Compiler!' : 'Compiler sample data loaded!', 'info');
+}
+
+function fillVerifySample() {
+  // Select first challenge if none selected
+  const noSelection = document.getElementById('no-challenge-selected');
+  const challengeView = document.getElementById('selected-challenge-view');
+  if (noSelection && !noSelection.classList.contains('hidden')) {
+    const firstCell = document.querySelector('.grid-cell');
+    if (firstCell) firstCell.click();
+  }
+  document.getElementById('submission-code').value = `// Day 1 Challenge: Build a simple Todo App
+// Requirements: Add, complete, delete tasks
+
+import React, { useState } from 'react';
+
+export default function TodoApp() {
+  const [tasks, setTasks] = useState([]);
+  const [input, setInput] = useState('');
+
+  const addTask = () => {
+    if (input.trim()) {
+      setTasks([...tasks, { id: Date.now(), text: input, done: false }]);
+      setInput('');
+    }
+  };
+
+  const toggleTask = (id) => {
+    setTasks(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t));
+  };
+
+  const deleteTask = (id) => {
+    setTasks(tasks.filter(t => t.id !== id));
+  };
+
+  return (
+    <div className="todo-app">
+      <h1>Todo App</h1>
+      <input
+        value={input}
+        onChange={(e) => setInput(e.target.value)}
+        placeholder="Add a task..."
+      />
+      <button onClick={addTask}>Add</button>
+      <ul>
+        {tasks.map(task => (
+          <li key={task.id} className={task.done ? 'done' : ''}>
+            <span onClick={() => toggleTask(task.id)}>{task.text}</span>
+            <button onClick={() => deleteTask(task.id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}`;
+  showToast(currentLanguage === 'vi' ? 'Đã điền code mẫu Proof-of-Work!' : 'Proof-of-Work sample code loaded!', 'info');
 }
 
 // ==================== AGENT 1: JOB & LEGAL TRAP RADAR ====================

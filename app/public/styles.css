@@ -669,6 +669,19 @@ body {
   font-size: 0.75rem;
 }
 
+.btn-sample {
+  margin-top: 10px;
+  margin-bottom: 5px;
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+.btn-sample:hover {
+  opacity: 1;
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
+
 .btn-spinner {
   width: 16px;
   height: 16px;
