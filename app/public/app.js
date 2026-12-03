@@ -299,11 +299,12 @@ function handleFileSelect(file, type, display) {
   showToast(`Đã chọn file: ${file.name}`, 'success');
 }
 
-// ==================== SAMPLE DATA FILLERS ====================
-function fillRadarSample() {
-  document.getElementById('radar-job-title').value = 'Junior Frontend Developer';
-  document.getElementById('radar-company').value = 'RiftTech Labs';
-  document.getElementById('radar-jd-text').value = `Junior Frontend Developer - RiftTech Labs
+// ==================== SAMPLE DATA FILLERS (ROUND-ROBIN) ====================
+const RADAR_SAMPLES = [
+  {
+    role: 'Junior Frontend Developer',
+    company: 'RiftTech Labs',
+    jd: `Junior Frontend Developer - RiftTech Labs
 
 We are looking for a Junior Frontend Developer to join our fast-paced startup team.
 
@@ -320,14 +321,104 @@ Benefits:
 - Stock options after probation period
 
 Note: Probation period is 3 months. During this time, you will receive 70% of the official salary.
-You must bring all original documents to the office on your first day.`;
-  showToast(currentLanguage === 'vi' ? 'Đã điền dữ liệu mẫu Radar!' : 'Radar sample data loaded!', 'info');
+You must bring all original documents to the office on your first day.`
+  },
+  {
+    role: 'Marketing Intern',
+    company: 'SkyMedia Agency',
+    jd: `Marketing Intern - SkyMedia Agency
+
+Join our dynamic marketing team! We're looking for a passionate Marketing Intern.
+
+Requirements:
+- Currently pursuing Marketing or related field
+- Excellent communication skills in Vietnamese and English
+- Available for unpaid internship (we offer exposure and portfolio)
+- Willing to work overtime without compensation during campaigns
+- Must achieve 150% of monthly KPI targets to be considered for hire
+- Bring original student ID and transcripts
+
+Perks:
+- "Unlimited learning opportunities"
+- "Flexible schedule" (must be available for client meetings anytime)
+- Certificate of completion after 3 months
+
+Note: This is an unpaid position. Top performers may be considered for paid roles.`
+  },
+  {
+    role: 'Backend Node.js Developer',
+    company: 'FinTech VN',
+    jd: `Backend Node.js Developer - FinTech VN
+
+We are hiring a Backend Node.js Developer for our core banking platform.
+
+Requirements:
+- 2+ years experience with Node.js, Express, PostgreSQL
+- Experience with RESTful API design and microservices
+- Familiarity with Docker and AWS deployment
+- Strong problem-solving skills
+
+Benefits:
+- Competitive salary: 15-20M VND/month (negotiable)
+- 13th month salary + annual bonus
+- Health insurance and social insurance (full coverage)
+- 12 days annual leave + public holidays
+- Remote work 2 days/week
+- Professional development budget 5M VND/year
+- Modern office in District 1, HCMC
+
+Probation: 2 months with full salary and benefits.`
+  },
+  {
+    role: 'Data Analyst Intern',
+    company: 'DataCorp Analytics',
+    jd: `Data Analyst Intern - DataCorp Analytics
+
+We're looking for a Data Analyst Intern to join our analytics team.
+
+Requirements:
+- Familiarity with SQL, Excel, Python basics
+- Strong analytical thinking
+- Available full-time during internship (3 months)
+
+Compensation:
+- Monthly stipend: 3,000,000 VND
+- Performance bonus based on project delivery
+- Free meals and transportation allowance
+
+Note: Must sign non-compete agreement for 12 months after internship.
+All work products belong to the company.`
+  }
+];
+
+let radarSampleIdx = 0;
+
+function fillRadarSample() {
+  const sample = RADAR_SAMPLES[radarSampleIdx];
+  radarSampleIdx = (radarSampleIdx + 1) % RADAR_SAMPLES.length;
+
+  document.getElementById('radar-job-title').value = sample.role;
+  document.getElementById('radar-company').value = sample.company;
+  document.getElementById('radar-jd-text').value = sample.jd;
+  showToast(currentLanguage === 'vi' ? `Đã điền mẫu Radar ${radarSampleIdx}/${RADAR_SAMPLES.length}!` : `Radar sample ${radarSampleIdx}/${RADAR_SAMPLES.length} loaded!`, 'info');
 }
 
+const COMPILE_SAMPLES = [
+  { target: 'Junior React / Web Developer', skills: 'HTML, CSS, JavaScript' },
+  { target: 'Junior Backend Node.js Developer', skills: 'JavaScript, Express basics' },
+  { target: 'Junior Data Analyst', skills: 'SQL, Excel, Python basics' },
+  { target: 'Junior UI/UX Designer', skills: 'Figma, HTML, CSS' }
+];
+
+let compileSampleIdx = 0;
+
 function fillCompileSample() {
-  document.getElementById('compile-target').value = 'Junior React / Web Developer';
-  document.getElementById('compile-skills').value = 'HTML, CSS, JavaScript';
-  showToast(currentLanguage === 'vi' ? 'Đã điền dữ liệu mẫu Compiler!' : 'Compiler sample data loaded!', 'info');
+  const sample = COMPILE_SAMPLES[compileSampleIdx];
+  compileSampleIdx = (compileSampleIdx + 1) % COMPILE_SAMPLES.length;
+
+  document.getElementById('compile-target').value = sample.target;
+  document.getElementById('compile-skills').value = sample.skills;
+  showToast(currentLanguage === 'vi' ? `Đã điền mẫu Compiler ${compileSampleIdx}/${COMPILE_SAMPLES.length}!` : `Compiler sample ${compileSampleIdx}/${COMPILE_SAMPLES.length} loaded!`, 'info');
 }
 
 function fillVerifySample() {
