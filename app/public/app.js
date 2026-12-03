@@ -294,9 +294,44 @@ function handleFileSelect(file, type, display) {
   }
 
   selectedFiles[type] = file;
-  display.textContent = `📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+  display.innerHTML = `
+    <span class="file-info">📄 ${file.name} (${(file.size / 1024).toFixed(1)} KB)</span>
+    <button class="btn-remove-file" onclick="removeFile('${type}', event)">✕</button>
+  `;
   display.classList.remove('hidden');
   showToast(`Đã chọn file: ${file.name}`, 'success');
+}
+
+function removeFile(type, event, silent = false) {
+  if (event) event.stopPropagation();
+  
+  // Clear file from state
+  selectedFiles[type] = null;
+  
+  // Reset file input value
+  const inputMap = {
+    radar: 'radar-file-input',
+    compile: 'compile-file-input',
+    verify: 'verify-file-input'
+  };
+  const displayMap = {
+    radar: 'radar-file-name',
+    compile: 'compile-file-name',
+    verify: 'verify-file-name'
+  };
+  
+  const input = document.getElementById(inputMap[type]);
+  const display = document.getElementById(displayMap[type]);
+  
+  if (input) input.value = '';
+  if (display) {
+    display.classList.add('hidden');
+    display.textContent = '';
+  }
+  
+  if (!silent) {
+    showToast(currentLanguage === 'vi' ? 'Đã gỡ tệp đính kèm' : 'File removed', 'info');
+  }
 }
 
 // ==================== SAMPLE DATA FILLERS (ROUND-ROBIN) ====================
@@ -998,10 +1033,7 @@ function selectChallenge(day, challenge) {
 
   // Clear submission
   document.getElementById('submission-code').value = '';
-  selectedFiles.verify = null;
-  const verifyDisplay = document.getElementById('verify-file-name');
-  verifyDisplay.classList.add('hidden');
-  verifyDisplay.textContent = '';
+  removeFile('verify', null, true);
 }
 
 async function submitProofOfWork() {
