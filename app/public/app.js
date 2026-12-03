@@ -152,13 +152,23 @@ async function checkHealth() {
   try {
     const res = await fetch('/api/health');
     const data = await res.json();
+    const statusEl = document.getElementById('ai-status-text');
+    
     if (data.gemmaConnected) {
-      document.getElementById('ai-status-text').textContent = 'Gemma 3: ONLINE';
+      // Extract model family and version for display
+      const modelName = data.model || 'gemma-4';
+      const modelDisplay = modelName.includes('gemma-4') ? 'Gemma 4' : 
+                          modelName.includes('gemma-3') ? 'Gemma 3' : 
+                          modelName.includes('gemini') ? 'Gemini' : 'AI Engine';
+      statusEl.textContent = `${modelDisplay}: ONLINE`;
+      statusEl.title = `Model: ${modelName} | v${data.version || '2.1.0'}`;
     } else {
-      document.getElementById('ai-status-text').textContent = 'AI Simulation: ACTIVE';
+      statusEl.textContent = 'AI Simulation: ACTIVE';
+      statusEl.title = 'Offline mode - using heuristic fallback';
     }
   } catch (e) {
     console.error('Health check failed:', e);
+    document.getElementById('ai-status-text').textContent = 'AI Engine: OFFLINE';
   }
 }
 
