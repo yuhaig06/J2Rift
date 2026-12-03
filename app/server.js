@@ -376,6 +376,18 @@ app.post('/api/compile', upload.single('file'), async (req, res) => {
     const { targetPosition, currentSkills, preferredLanguage, lang = 'vi' } = req.body || {};
     const normalizedLang = lang === 'en' ? 'en' : 'vi';
 
+    // Parse currentSkills - can be array or JSON string
+    let skillsArray = [];
+    if (Array.isArray(currentSkills)) {
+      skillsArray = currentSkills;
+    } else if (typeof currentSkills === 'string') {
+      try {
+        skillsArray = JSON.parse(currentSkills);
+      } catch {
+        skillsArray = currentSkills.split(',').map(s => s.trim()).filter(Boolean);
+      }
+    }
+
     const langInstruction = normalizedLang === 'vi'
       ? 'BẮT BUỘC viết toàn bộ giá trị chuỗi trong JSON bằng Tiếng Việt tự nhiên, súc tích.'
       : 'Write all JSON string values in concise, sharp English.';
@@ -385,7 +397,7 @@ ${langInstruction}
 Deconstruct the target job description and reverse-engineer a tactical, zero-fluff learning path.
 
 Target Position: ${targetPosition || 'Junior React / Web Developer'}
-Existing Candidate Skills: ${(currentSkills || ['HTML', 'CSS']).join(', ')}
+Existing Candidate Skills: ${skillsArray.length > 0 ? skillsArray.join(', ') : 'HTML, CSS'}
 ${jobDescription ? `Job Description Context:\n"""\n${jobDescription.substring(0, 8000)}\n"""\n` : ''}
 Focus: Real-world business deliverables instead of toy tutorials.
 
