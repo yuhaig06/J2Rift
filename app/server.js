@@ -98,17 +98,34 @@ async function extractTextFromFile(file) {
     }
   }
 
-  // Image files - return placeholder (OCR would require additional setup)
-  if (mime.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(ext)) {
-    return `[Image file detected: ${file.originalname}]\n[Note: OCR text extraction for images requires additional configuration. Please paste the text content manually or use a text-based file.]`;
-  }
-
   // Text-based files
   try {
     return file.buffer.toString('utf-8');
   } catch (err) {
     return '';
   }
+}
+
+// Prepare fileData for multimodal Gemini calls
+function prepareFileData(file) {
+  if (!file) return null;
+  
+  const mime = file.mimetype;
+  const ext = path.extname(file.originalname).toLowerCase();
+  
+  // Check if it's an image or PDF that Gemini can process multimodally
+  const isImage = mime.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.gif', '.webp'].includes(ext);
+  const isPdf = ext === '.pdf' || mime === 'application/pdf';
+  
+  if (isImage || isPdf) {
+    return {
+      base64: file.buffer.toString('base64'),
+      mimeType: mime,
+      fileName: file.originalname
+    };
+  }
+  
+  return null;
 }
 
 // ==================== RESILIENT MULTI-MODEL ENGINE ====================
@@ -219,9 +236,10 @@ app.post('/api/extract-text', upload.single('file'), async (req, res) => {
 });
 
 // ==================== HELPER FOR GEMINI / GEMMA CALL ====================
-async function queryGemini(prompt, agentType = 'default', lang = 'vi') {
-  // Check cache first (includes lang in key)
-  const cacheKey = getCacheKey(prompt, agentType, lang);
+async function queryGemini(prompt, agentType = 'default', lang = 'vi', fileData = null) {
+  // Create cache key including fileData hash for multimodal
+  const cacheInput = fileData?.base64 ? prompt + '|' + fileData.base64.substring(0, 100) : prompt;
+  const cacheKey = getCacheKey(cacheInput, agentType, lang);
   const cached = getCachedResult(cacheKey);
   if (cached) {
     console.log(`[CACHE HIT] ${agentType} [${lang}] - returning cached result`);
@@ -241,20 +259,36 @@ async function queryGemini(prompt, agentType = 'default', lang = 'vi') {
   try {
     let lastError = null;
     
+    // Build contents array for multimodal if fileData present
+    const contents = fileData?.base64
+      ? [
+          prompt,
+          {
+            inlineData: {
+              data: fileData.base64,
+              mimeType: fileData.mimeType,
+            },
+          },
+        ]
+      : prompt;
+
+    // Timeout: 10s for multimodal, 8s for text-only
+    const timeoutMs = fileData?.base64 ? 10000 : 8000;
+    
     // Try each model in fallback chain (fast models first)
     for (const model of GEMMA_MODELS) {
       try {
-        console.log(`[AI CALL] ${agentType} [${lang}] using model: ${model}`);
+        console.log(`[AI CALL] ${agentType} [${lang}] using model: ${model}${fileData ? ' [MULTIMODAL]' : ''}`);
         
-        // Timeout cứng 8 giây cho mỗi model
+        // Timeout cứng cho mỗi model
         const timeoutPromise = new Promise((_, reject) => 
-          setTimeout(() => reject(new Error('TIMEOUT_8S')), 8000)
+          setTimeout(() => reject(new Error(`TIMEOUT_${timeoutMs/1000}S`)), timeoutMs)
         );
         
         const response = await Promise.race([
           ai.models.generateContent({
             model: model,
-            contents: prompt,
+            contents: contents,
           }),
           timeoutPromise
         ]);
@@ -289,12 +323,18 @@ app.post('/api/radar', upload.single('file'), async (req, res) => {
   try {
     let jobDescription = req.body.jobDescription || '';
     let extractedFileText = '';
+    let fileData = null;
 
-    // If file uploaded, extract text and append to job description
+    // If file uploaded, prepare for multimodal or text extraction
     if (req.file) {
-      extractedFileText = await extractTextFromFile(req.file);
-      if (extractedFileText && !jobDescription.includes(extractedFileText.substring(0, 100))) {
-        jobDescription = jobDescription ? `${jobDescription}\n\n--- Extracted File Content ---\n${extractedFileText}` : extractedFileText;
+      fileData = prepareFileData(req.file);
+      
+      // For non-image/non-PDF files, extract text
+      if (!fileData) {
+        extractedFileText = await extractTextFromFile(req.file);
+        if (extractedFileText && !jobDescription.includes(extractedFileText.substring(0, 100))) {
+          jobDescription = jobDescription ? `${jobDescription}\n\n--- Extracted File Content ---\n${extractedFileText}` : extractedFileText;
+        }
       }
     }
 
@@ -350,7 +390,7 @@ Respond ONLY with valid JSON matching this schema:
   ]
 }`;
 
-    const rawText = await queryGemini(prompt, 'radar', normalizedLang);
+    const rawText = await queryGemini(prompt, 'radar', normalizedLang, fileData);
     const parsed = extractJson(rawText) || getSmartFallback(prompt, 'radar', normalizedLang);
 
     res.json({
@@ -369,8 +409,12 @@ Respond ONLY with valid JSON matching this schema:
 app.post('/api/compile', upload.single('file'), async (req, res) => {
   try {
     let jobDescription = '';
+    let fileData = null;
     if (req.file) {
-      jobDescription = await extractTextFromFile(req.file);
+      fileData = prepareFileData(req.file);
+      if (!fileData) {
+        jobDescription = await extractTextFromFile(req.file);
+      }
     }
 
     const { targetPosition, currentSkills, preferredLanguage, lang = 'vi' } = req.body || {};
@@ -430,7 +474,7 @@ Respond ONLY with valid JSON matching this schema:
   "estimated_weeks_to_mvp": "4-6 Weeks"
 }`;
 
-    const rawText = await queryGemini(prompt, 'compile', normalizedLang);
+    const rawText = await queryGemini(prompt, 'compile', normalizedLang, fileData);
     const parsed = extractJson(rawText) || getSmartFallback(prompt, 'compile', normalizedLang);
     const normalized = normalizeCompileResponse(parsed);
 
@@ -450,9 +494,13 @@ Respond ONLY with valid JSON matching this schema:
 app.post('/api/verify', upload.single('file'), async (req, res) => {
   try {
     let submissionText = req.body.submissionText || '';
+    let fileData = null;
     if (req.file) {
-      const fileText = await extractTextFromFile(req.file);
-      submissionText = submissionText ? `${submissionText}\n\n--- File Content ---\n${fileText}` : fileText;
+      fileData = prepareFileData(req.file);
+      if (!fileData) {
+        const fileText = await extractTextFromFile(req.file);
+        submissionText = submissionText ? `${submissionText}\n\n--- File Content ---\n${fileText}` : fileText;
+      }
     }
 
     const { requirementPrompt, submissionTitle, targetSkill, lang = 'vi' } = req.body || {};
@@ -495,7 +543,7 @@ Respond ONLY with valid JSON matching this schema:
   "earned_badge": "Certified Builder" | null
 }`;
 
-    const rawText = await queryGemini(prompt, 'verify', normalizedLang);
+    const rawText = await queryGemini(prompt, 'verify', normalizedLang, fileData);
     const parsed = extractJson(rawText) || {
       passed: submissionText.length > 30,
       score: submissionText.length > 30 ? 92 : 40,
