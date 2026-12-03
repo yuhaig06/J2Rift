@@ -1,212 +1,389 @@
-# Prototype & Deployment Guide — J2Rift v2.0 Flagship
+# J2Rift — Prototype & Deployment Guide v2.1
 
-## 1. Chạy dự án Local (Development Mode)
+## 1. Kiến trúc hệ thống
 
-### Yêu cầu hệ thống
-- Node.js v18+ 
-- npm hoặc yarn
-- Google AI Studio API Key (miễn phí)
-
-### Các bước cài đặt
-```bash
-# 1. Di chuyển vào thư mục app
-cd app
-
-# 2. Cài đặt dependencies
-npm install
-
-# 3. Tạo file .env từ mẫu
-cp .env.example .env
-
-# 4. Điền API Key của bạn vào file .env
-# Mở file .env và thay your_google_ai_studio_api_key_here bằng key thật
-
-# 5. Khởi chạy server
-npm start
 ```
-
-Truy cập: `http://localhost:3000`
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
+│   Frontend      │     │   Backend        │     │   AI Engine     │
+│   (Vanilla JS)  │────▶│   (Express.js)   │────▶│   (Gemma 4 +    │
+│   Precision UI  │     │   Serverless     │     │   Gemini Fallback)│
+└─────────────────┘     └──────────────────┘     └─────────────────┘
+        │                       │                       │
+        ▼                       ▼                       ▼
+   LocalStorage           In-Memory Cache          Multi-Model
+   (PoW Cards,            (1h TTL,                  Fallback Chain
+    Lang Pref,             hash-based)              (4 models)
+    Grid State)                                      │
+                                                    ▼
+                                              Concurrency
+                                              Limiter (3 slots)
+```
 
 ---
 
-## 2. Biến môi trường (.env)
+## 2. Tech Stack
+
+### Frontend
+- **Vanilla JS** — Không framework, tối ưu bundle size
+- **CSS Custom Properties** — Design system với dark theme
+- **Premium Effects** — Cursor Spotlight, Scanning Laser, 3D Tilt, Micro-interactions
+- **i18n** — VI/EN toggle + auto-detect + localStorage persistence
+
+### Backend
+- **Node.js + Express** — RESTful API
+- **Multer** — File upload handling (memory storage)
+- **pdf-parse** — PDF text extraction
+- **@google/genai** — Google AI Studio SDK
+
+### AI Engine
+- **Primary:** `gemma-4-26b-a4b-it` (Gemma 4 26B A4B Instruction Tuned)
+- **Fallback Chain:** 
+  1. `gemini-3.1-flash-lite` (speed priority)
+  2. `gemini-3.5-flash-lite` (speed backup)
+  3. `gemma-4-26b-a4b-it` (main model)
+  4. `gemma-4-31b-it` (capacity backup)
+
+### Deployment
+- **Vercel** — Serverless functions + static CDN
+- **Environment Variables** — `GEMINI_API_KEY`
+
+---
+
+## 3. Local Development Setup
+
+### Prerequisites
+- Node.js 18+
+- npm or yarn
+- Google AI Studio API Key (free tier available)
+
+### Steps
+
+```bash
+# 1. Clone repository
+git clone https://github.com/yuhaig06/J2Rift.git
+cd J2Rift/app
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment
+cp .env.example .env
+# Edit .env and add your GEMINI_API_KEY
+
+# 4. Run development server
+npm start
+
+# 5. Open browser
+# http://localhost:3000
+```
+
+### Environment Variables
 
 ```env
-# Bắt buộc: Lấy tại https://aistudio.google.com/apikey
-# Key này dùng chung cho Gemini và Gemma 3 models
-GEMINI_API_KEY=your_actual_key_here
+# Required
+GEMINI_API_KEY=your_google_ai_studio_api_key
 
-# Tùy chọn: Port mặc định
+# Optional (for custom port)
 PORT=3000
 ```
 
 ---
 
-## 3. Tính năng mới trong v2.0 Flagship
+## 4. Vercel Deployment
 
-### ✨ Zero-Friction Auto-Ingestion
-- **Kéo-thả file** trực tiếp vào 3 tab (PDF, ảnh, CSV, SQL, JSON, code files)
-- **Tự động trích xuất text** từ PDF và file text-based
-- **Hỗ trợ file lớn** lên đến 15MB
+### Automatic Deployment (Recommended)
 
-### 📅 Instant Actionable Artifacts
-- **Export .ics**: Tải lịch học tự động từ Skill Compiler roadmap
-- **PoW Card PNG**: Tải Thẻ Proof-of-Work dạng ảnh để gắn LinkedIn/CV
-- **Copy Card**: Sao chép nhanh thông tin PoW Card
+1. **Import Repository**
+   - Go to [vercel.com](https://vercel.com)
+   - Click "Add New Project"
+   - Import `yuhaig06/J2Rift`
 
-### 🌐 Global Flagship Design
-- **Song ngữ EN/VI**: Chuyển đổi ngôn ngữ tức thì trên thanh điều hướng
-- **Radial Safety Gauge**: Đồng hồ đo chỉ số an toàn xoay động 0-100
-- **Precision Dark UI**: Obsidian đen sâu + Glassmorphism đa lớp
-- **Live Telemetry**: Hiệu ứng pulse, gradient động, chuyển trạng thái mượt mà
+2. **Configure Project**
+   - **Root Directory:** `app`
+   - **Framework Preset:** Node.js
+   - **Build Command:** `npm install`
+   - **Output Directory:** `public`
 
-### 🤖 Gemma 3 Autonomous Engine
-- **Model**: `gemma-3-27b-it` qua Google AI Studio SDK
-- **Self-Healing JSON Parser**: Tự động sửa lỗi format JSON từ AI
-- **Multi-Agent Chain**: 3 agent độc lập cho 3 trụ cột
+3. **Environment Variables**
+   - Add `GEMINI_API_KEY` with your API key
+   - Select: Production, Preview, Development
 
----
+4. **Deploy**
+   - Click "Deploy"
+   - Wait ~30 seconds
+   - Get URL: `https://j2rift-app.vercel.app`
 
-## 4. Triển khai lên Vercel (Production)
+### Manual Deployment (CLI)
 
-### Bước 1: Chuẩn bị repo
 ```bash
-# Đảm bảo đã push code lên GitHub fork
-# Repo: https://github.com/yuhaig06/J2Rift
-```
+# Install Vercel CLI
+npm install -g vercel
 
-### Bước 2: Import vào Vercel
-1. Vào [vercel.com](https://vercel.com) → New Project
-2. Import repo `J2Rift` từ GitHub
-3. **Root Directory**: `app`
-4. **Framework Preset**: Other (Express)
+# Login
+vercel login
 
-### Bước 3: Cấu hình Environment Variables
-Trong phần Settings > Environment Variables, thêm:
-```
-GEMINI_API_KEY=your_actual_key_here
-```
+# Link project
+cd app
+vercel link
 
-### Bước 4: Deploy
-- Build Command: (để trống, Vercel tự detect)
-- Output Directory: (để trống)
-- Install Command: `npm install`
+# Add environment variable
+vercel env add GEMINI_API_KEY
 
-### Bước 5: Kiểm tra
-- Vercel sẽ tự động build và deploy
-- URL dạng: `https://j2rift-xxx.vercel.app`
-- Test cả 3 tab: Job Radar, Skill Compiler, Red-Grid Proof
-
----
-
-## 5. Triển khai lên Render (Alternative)
-
-1. Vào [render.com](https://render.com) → New Web Service
-2. Kết nối GitHub repo `J2Rift`
-3. **Root Directory**: `app`
-4. **Build Command**: `npm install`
-5. **Start Command**: `npm start`
-6. **Environment Variables**: Thêm `GEMINI_API_KEY`
-
----
-
-## 6. Docker (Self-hosted)
-
-```dockerfile
-FROM node:18-alpine
-WORKDIR /app
-COPY package*.json ./
-RUN npm install --production
-COPY . .
-EXPOSE 3000
-CMD ["node", "server.js"]
-```
-
-Build và chạy:
-```bash
-docker build -t j2rift .
-docker run -p 3000:3000 -e GEMINI_API_KEY=your_key j2rift
+# Deploy to production
+vercel --prod
 ```
 
 ---
 
-## 7. Kiểm thử API bằng cURL / Postman
+## 5. API Endpoints
 
 ### Health Check
-```bash
-curl http://localhost:3000/api/health
+```http
+GET /api/health
+```
+Response:
+```json
+{
+  "status": "ok",
+  "gemmaConnected": true,
+  "model": "gemini-3.1-flash-lite",
+  "fallbackModels": ["gemini-3.5-flash-lite", "gemma-4-26b-a4b-it", "gemma-4-31b-it"],
+  "cacheSize": 0,
+  "activeRequests": 0,
+  "queuedRequests": 0,
+  "version": "2.1.0-resilient"
+}
 ```
 
-### Job Radar (JSON)
-```bash
-curl -X POST http://localhost:3000/api/radar \
-  -H "Content-Type: application/json" \
-  -d '{
-    "jobTitle": "Junior Developer",
-    "companyName": "TechCorp",
-    "jobDescription": "We offer 15 million VND salary, 10-12 hours daily, stock options, must join immediately."
-  }'
-```
+### Job Radar Analysis
+```http
+POST /api/radar
+Content-Type: multipart/form-data
 
-### Job Radar (File Upload)
-```bash
-curl -X POST http://localhost:3000/api/radar \
-  -F "jobTitle=Junior Developer" \
-  -F "companyName=TechCorp" \
-  -F "jobDescription=" \
-  -F "file=@job-posting.pdf"
+jobTitle=Junior Developer
+companyName=Tech Corp
+jobDescription=... (or upload file)
+lang=vi|en
+file=<optional: pdf/image/csv/sql>
 ```
 
 ### Skill Compiler
-```bash
-curl -X POST http://localhost:3000/api/compile \
-  -H "Content-Type: application/json" \
-  -d '{
-    "targetPosition": "Data Analyst",
-    "currentSkills": ["Excel", "SQL"]
-  }'
+```http
+POST /api/compile
+Content-Type: multipart/form-data
+
+targetPosition=Junior React Developer
+currentSkills=["HTML","CSS","JavaScript"]
+lang=vi|en
+file=<optional: jd file>
 ```
 
-### Red-Grid Verify
-```bash
-curl -X POST http://localhost:3000/api/verify \
-  -H "Content-Type: application/json" \
-  -d '{
-    "submissionText": "function add(a,b){return a+b}",
-    "requirementPrompt": "Write a function that adds two numbers",
-    "targetSkill": "Basic JavaScript"
-  }'
+### Proof Verification
+```http
+POST /api/verify
+Content-Type: multipart/form-data
+
+submissionText=... (code/artifact)
+requirementPrompt=... (challenge objective)
+submissionTitle=...
+targetSkill=...
+lang=vi|en
+file=<optional: submission file>
 ```
 
-### Extract Text from File
-```bash
-curl -X POST http://localhost:3000/api/extract-text \
-  -F "file=@document.pdf"
+### ICS Calendar Export
+```http
+POST /api/generate-ics
+Content-Type: application/json
+
+{
+  "title": "Day 1: Build Shopping Cart",
+  "description": "Implement cart logic with useReducer",
+  "startDate": "2026-12-04T09:00:00Z",
+  "durationDays": 1
+}
 ```
 
 ---
 
-## 8. Troubleshooting
+## 6. Resilience Architecture
 
-### Lỗi "EADDRINUSE: address already in use"
-- Port 3000 đang bị chiếm. Kill process hoặc đổi port trong `.env`.
+### Multi-Model Fallback Chain
+```
+Request → gemini-3.1-flash-lite (fastest)
+         ↓ fail
+         gemini-3.5-flash-lite
+         ↓ fail
+         gemma-4-26b-a4b-it (primary)
+         ↓ fail
+         gemma-4-31b-it (largest)
+         ↓ fail
+         Smart Fallback (local heuristic)
+```
 
-### Lỗi "Cannot find module 'pdf-parse'"
-- Chạy `npm install` lại trong thư mục `app/`.
+### In-Memory Cache
+- **TTL:** 1 hour
+- **Key:** Hash of `agentType + lang + prompt + fileData`
+- **Benefit:** ~10ms response for repeated requests
 
-### File upload không hoạt động trên Vercel
-- Vercel Hobby plan giới hạn 4.5MB cho serverless functions.
-- File lớn có thể bị reject. Test với file nhỏ trước.
+### Concurrency Limiter
+- **Max Concurrent:** 3 requests to AI
+- **Queue:** Excess requests wait 1-2s
+- **Benefit:** Prevents API rate limit errors
 
-### AI trả về JSON lỗi
-- Đã có Self-Healing JSON Parser tự động sửa.
-- Nếu vẫn lỗi, kiểm tra API Key và quota.
+### Graceful Degradation
+- **All models fail** → Local heuristic engine
+- **Response:** Still returns structured JSON with `source: 'fallback'`
+- **User sees:** Friendly analysis, not error 503
 
 ---
 
-## 9. Performance Tips
+## 7. Smart i18n System
 
-- **Cold Start**: Vercel serverless có cold start ~1-2s. Chấp nhận được cho demo.
-- **File Size**: Giới hạn 15MB để tránh timeout.
-- **Caching**: Static files được Vercel CDN cache tự động.
-- **API Rate**: Google AI Studio có rate limit. Demo với ít request cùng lúc.
+### Language Detection
+```javascript
+// Automatic detection based on content
+const detectedLang = detectLanguage(jdText);
+// Returns: 'vi' | 'en' | 'ja' | 'ko' | 'zh'
+```
+
+### Legal Framework Switching
+- **Vietnamese JD** → BLLĐ 2019 (Điều 17, 25, 26, 62)
+- **English/Other** → International Labor Standards
+
+### UI Language
+- **Toggle:** VI/EN buttons in header
+- **Persistence:** localStorage `j2rift_lang`
+- **Auto-detect:** `navigator.language` on first visit
+
+---
+
+## 8. Premium UX Effects
+
+### Cursor Spotlight
+- Radial gradient follows mouse cursor
+- CSS variables + `requestAnimationFrame`
+- 0 KB library, 60 FPS
+
+### Scanning Laser
+- Animated gradient sweep on textareas during AI processing
+- Pure CSS `@keyframes`
+- Applied to: JD input, submission code
+
+### 3D Tilt Card
+- PoW Card tilts based on mouse position
+- CSS `perspective` + `rotateX/Y`
+- GPU-accelerated transform
+
+### Micro-interactions
+- **FAIL:** Shake animation on verdict box
+- **PASS:** Glow sweep on PoW Card
+- **Score:** Counter animation 0 → target
+- **Tabs:** Smooth translateX transitions
+
+---
+
+## 9. File Upload Support
+
+### Supported Formats
+- **Documents:** PDF, TXT, MD
+- **Data:** CSV, SQL, JSON
+- **Code:** JS, TS, PY, HTML, XML
+- **Images:** PNG, JPG, JPEG, GIF, WEBP
+- **Size Limit:** 15MB per file
+
+### Processing Pipeline
+```
+File Upload → Multer (memory)
+           ↓
+    ┌──────┴──────┐
+    │             │
+Text Files    Images/PDF
+    │             │
+extractText   prepareFileData
+    │          (base64)
+    │             │
+    └──────┬──────┘
+           ↓
+    Gemini SDK
+  (text or multimodal)
+```
+
+---
+
+## 10. Monitoring & Debugging
+
+### Health Check
+```bash
+curl https://j2rift-app.vercel.app/api/health
+```
+
+### Logs
+- Vercel Dashboard → Functions → Logs
+- Look for: `[AI CALL]`, `[CACHE HIT]`, `[AI SUCCESS]`, `[AI FAIL]`
+
+### Common Issues
+
+**Issue:** 503 Service Unavailable
+**Cause:** All AI models overloaded
+**Solution:** Automatic fallback to heuristic engine (no action needed)
+
+**Issue:** File upload fails
+**Cause:** File > 15MB or unsupported format
+**Solution:** Compress file or use supported format
+
+**Issue:** Language not detected correctly
+**Cause:** Very short or mixed-language content
+**Solution:** Manually toggle VI/EN in header
+
+---
+
+## 11. Performance Metrics
+
+- **First Contentful Paint:** < 1s
+- **API Response (cached):** ~10ms
+- **API Response (AI):** 1-3s (flash-lite) / 3-8s (gemma)
+- **Lighthouse Score:** 90+ (Performance)
+- **Bundle Size:** ~150KB (no frameworks)
+
+---
+
+## 12. Security Considerations
+
+- **API Key:** Stored in Vercel environment variables, never exposed to client
+- **File Upload:** Multer memory storage, no disk writes
+- **XSS Protection:** All user input sanitized before rendering
+- **CORS:** Configured for same-origin only
+- **Rate Limiting:** Concurrency limiter prevents abuse
+
+---
+
+## 13. Future Enhancements
+
+### Planned Features
+- [ ] Full OCR pipeline for handwritten documents
+- [ ] Public Portfolio for PoW Card verification
+- [ ] Multi-agent orchestration (Agent 1 → triggers Agent 2)
+- [ ] Expanded legal frameworks (Japan, Korea, EU)
+- [ ] Webhook notifications for study schedule
+- [ ] Team collaboration features
+- [ ] Mobile app (React Native)
+
+### Technical Debt
+- [ ] Add proper error boundaries
+- [ ] Implement service worker for offline mode
+- [ ] Add E2E tests (Playwright)
+- [ ] Database for persistent PoW Cards (PostgreSQL)
+- [ ] Rate limiting per IP
+
+---
+
+## 14. Contributing
+
+This is a hackathon project. For questions or collaboration:
+- **GitHub Issues:** https://github.com/yuhaig06/J2Rift/issues
+- **Live Demo:** https://j2rift-app.vercel.app
+
+---
+
+**Built with ❤️ by J2Rift Team | Powered by Google Gemma 4**
