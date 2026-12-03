@@ -420,10 +420,11 @@ Respond ONLY with valid JSON matching this schema:
 
     const rawText = await queryGemini(prompt, 'compile', normalizedLang);
     const parsed = extractJson(rawText) || getSmartFallback(prompt, 'compile', normalizedLang);
+    const normalized = normalizeCompileResponse(parsed);
 
     res.json({
       agent: 'ReverseSkillCompiler',
-      data: parsed,
+      data: normalized,
       fileProcessed: !!req.file,
       filename: req.file?.originalname,
       timestamp: new Date().toISOString()
@@ -544,6 +545,68 @@ app.post('/api/generate-ics', (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+
+// ==================== COMPILE RESPONSE NORMALIZER ====================
+function normalizeCompileResponse(data) {
+  if (!data || typeof data !== 'object') return data;
+
+  // Handle camelCase -> snake_case mapping
+  const normalized = { ...data };
+
+  // Map camelCase keys to snake_case
+  if (normalized.coreDomainSkills && !normalized.core_domain_skills) {
+    normalized.core_domain_skills = normalized.coreDomainSkills;
+  }
+  if (normalized.supportingTools && !normalized.supporting_tools) {
+    normalized.supporting_tools = normalized.supportingTools;
+  }
+  if (normalized.skillGapAnalysis && !normalized.skill_gap_analysis) {
+    normalized.skill_gap_analysis = normalized.skillGapAnalysis;
+  }
+  if (normalized.estimatedWeeksToMvp && !normalized.estimated_weeks_to_mvp) {
+    normalized.estimated_weeks_to_mvp = normalized.estimatedWeeksToMvp;
+  }
+  if (normalized.targetPosition && !normalized.target_position) {
+    normalized.target_position = normalized.targetPosition;
+  }
+
+  // Ensure arrays exist and are arrays
+  if (!Array.isArray(normalized.core_domain_skills)) {
+    normalized.core_domain_skills = normalized.core_domain_skills ? [normalized.core_domain_skills] : [];
+  }
+  if (!Array.isArray(normalized.supporting_tools)) {
+    normalized.supporting_tools = normalized.supporting_tools ? [normalized.supporting_tools] : [];
+  }
+
+  // Normalize nested skill objects
+  normalized.core_domain_skills = normalized.core_domain_skills.map(skill => ({
+    id: skill.id || `cs_${Math.random().toString(36).substr(2, 9)}`,
+    title: skill.title || skill.name || 'Untitled Skill',
+    priority: skill.priority || 'P1',
+    difficulty: skill.difficulty || 'Medium',
+    why_critical: skill.why_critical || skill.description || '',
+    daily_challenge: {
+      day: skill.daily_challenge?.day || 1,
+      title: skill.daily_challenge?.title || 'Daily Challenge',
+      objective: skill.daily_challenge?.objective || '',
+      success_criteria: skill.daily_challenge?.success_criteria || ''
+    }
+  }));
+
+  // Normalize nested tool objects
+  normalized.supporting_tools = normalized.supporting_tools.map(tool => ({
+    tool_name: tool.tool_name || tool.name || 'Tool',
+    purpose: tool.purpose || tool.description || '',
+    pro_tips: tool.pro_tips || tool.tips || ''
+  }));
+
+  // Ensure string fields
+  normalized.skill_gap_analysis = normalized.skill_gap_analysis || 'No gap analysis available.';
+  normalized.estimated_weeks_to_mvp = normalized.estimated_weeks_to_mvp || '4-6 Weeks';
+  normalized.target_position = normalized.target_position || 'Junior Developer';
+
+  return normalized;
+}
 
 // ==================== SMART FALLBACK GENERATOR ====================
 function getSmartFallback(prompt, agentType = 'verify') {

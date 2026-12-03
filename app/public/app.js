@@ -560,14 +560,15 @@ async function runSkillCompiler() {
 }
 
 function renderCompilerResults(data) {
-  const coreSkills = data.core_domain_skills || [];
-  const tools = data.supporting_tools || [];
+  // Defensive parsing: handle both snake_case and camelCase
+  const coreSkills = data?.core_domain_skills || data?.coreDomainSkills || [];
+  const tools = data?.supporting_tools || data?.supportingTools || [];
 
   // Update metrics
   document.getElementById('skill-count').textContent = coreSkills.length;
   document.getElementById('tool-count').textContent = tools.length;
 
-  const weeksStr = data.estimated_weeks_to_mvp || '4-6 Weeks';
+  const weeksStr = data?.estimated_weeks_to_mvp || data?.estimatedWeeksToMvp || '4-6 Weeks';
   const weeksNum = parseInt(weeksStr) || 4;
   document.getElementById('weeks-count').textContent = weeksNum;
 
@@ -576,7 +577,7 @@ function renderCompilerResults(data) {
   document.getElementById('compile-result-content').classList.remove('hidden');
 
   // Skill Gap
-  document.getElementById('skill-gap-text').textContent = data.skill_gap_analysis || 'No gap analysis available.';
+  document.getElementById('skill-gap-text').textContent = data?.skill_gap_analysis || data?.skillGapAnalysis || 'No gap analysis available.';
 
   // Populate Challenge Grid for Tab 3
   currentChallengeList = coreSkills;
@@ -591,14 +592,14 @@ function renderCompilerResults(data) {
     card.className = 'skill-card';
     card.innerHTML = `
       <div class="skill-card-header">
-        <span class="skill-title">${index + 1}. ${skill.title || 'Skill'}</span>
-        <span class="skill-priority">${skill.priority || 'P0'}</span>
+        <span class="skill-title">${index + 1}. ${skill?.title || skill?.name || 'Skill'}</span>
+        <span class="skill-priority">${skill?.priority || 'P0'}</span>
       </div>
-      <div class="skill-desc">${skill.why_critical || ''}</div>
+      <div class="skill-desc">${skill?.why_critical || skill?.description || ''}</div>
       <div class="skill-challenge">
         <span class="challenge-tag">DAY ${index + 1} ${currentLanguage === 'vi' ? 'CHALLENGE' : 'CHALLENGE'}</span>
-        <strong>${skill.daily_challenge?.title || 'Challenge'}</strong><br>
-        <span style="font-size: 0.82rem; color: var(--text-muted);">${skill.daily_challenge?.objective || ''}</span>
+        <strong>${skill?.daily_challenge?.title || skill?.dailyChallenge?.title || 'Challenge'}</strong><br>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">${skill?.daily_challenge?.objective || skill?.dailyChallenge?.objective || ''}</span>
       </div>
     `;
     roadmapList.appendChild(card);
@@ -612,9 +613,9 @@ function renderCompilerResults(data) {
     const card = document.createElement('div');
     card.className = 'tool-card';
     card.innerHTML = `
-      <div class="tool-name">${tool.tool_name || 'Tool'}</div>
-      <div class="tool-purpose">${tool.purpose || ''}</div>
-      <div class="tool-tip">💡 ${tool.pro_tips || ''}</div>
+      <div class="tool-name">${tool?.tool_name || tool?.name || 'Tool'}</div>
+      <div class="tool-purpose">${tool?.purpose || tool?.description || ''}</div>
+      <div class="tool-tip">💡 ${tool?.pro_tips || tool?.tips || ''}</div>
     `;
     toolsGrid.appendChild(card);
   });
